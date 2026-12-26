@@ -1,0 +1,14 @@
+{
+  "id": "neon-district",
+  "name": "Neon District",
+  "version": "0.1.0-beta",
+  "colors": [
+    { "var": "--nd-yellow", "label": "Labels, icons and buttons", "default": "#fcee0a" },
+    { "var": "--nd-cyan", "label": "Readouts", "default": "#6fdbff" },
+    { "var": "--nd-edge", "label": "Panel frames", "default": "#6e3036" },
+    { "var": "--nd-warn", "label": "Warnings and unhomed axes", "default": "#ff4fd8" },
+    { "var": "--nd-red", "label": "Emergency Stop and error buttons", "default": "#c4192a" }
+  ],
+  "presets": [],
+  "macroColor": null
+}

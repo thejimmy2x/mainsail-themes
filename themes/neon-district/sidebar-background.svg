@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="1000" viewBox="0 0 300 1000" role="img" aria-label="">
+  <defs>
+    <pattern id="rail-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0 H0 V28" fill="none" stroke="#ff4d5e" stroke-opacity="0.2"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="560" width="300" height="440" fill="url(#rail-grid)"/>
+  <polygon points="150,640 300,720 300,1000 70,1000" fill="#5a1824" opacity="0.55"/>
+  <polygon points="0,820 150,740 110,1000 0,1000" fill="#3a121c" opacity="0.8"/>
+  <g fill="none" stroke="#e23a48" stroke-opacity="0.4" stroke-width="1.25">
+    <path d="M0 700 L300 640"/>
+    <path d="M40 1000 L230 680"/>
+    <path d="M300 760 L90 1000"/>
+  </g>
+</svg>

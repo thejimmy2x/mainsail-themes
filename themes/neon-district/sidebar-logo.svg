@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="48" viewBox="0 0 168 48" role="img" aria-label="Klipper">
+  <polygon points="3,9 26,9 37,20 37,41 12,41 3,32" fill="#fcee0a"/>
+  <path d="M13 16v16M13 24l10-8M13 24l10 8" fill="none" stroke="#12140a" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+  <text x="164" y="22" text-anchor="end" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="16" font-weight="700" letter-spacing="1.6" fill="#fcee0a">KLIPPER</text>
+  <text x="164" y="41" text-anchor="end" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="15" font-weight="700" letter-spacing="0.8" fill="#6FDBFF">2027</text>
+</svg>

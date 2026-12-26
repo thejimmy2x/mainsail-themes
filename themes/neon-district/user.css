@@ -1,0 +1,16 @@
+/* Your settings for Neon District. This file is loaded last and is kept when you update the theme.
+   The Theme settings page rewrites only the part between the two "settings" lines. */
+
+/* settings:begin */
+:root {
+  --nd-yellow: #fcee0a;
+  --nd-cyan: #6fdbff;
+  --nd-edge: #6e3036;
+  --nd-warn: #ff4fd8;
+  --nd-red: #c4192a;
+  --user-logo: none;
+  --user-logo-height: 110px;
+}
+/* settings:end */
+
+/* Your own CSS goes below this line. */

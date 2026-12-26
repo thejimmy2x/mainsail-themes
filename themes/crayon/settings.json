@@ -1,0 +1,15 @@
+{
+  "id": "crayon",
+  "name": "Crayon",
+  "version": "0.1.0-beta",
+  "colors": [
+    { "var": "--cr-tile-status", "label": "Status", "default": "#b9dcff" },
+    { "var": "--cr-tile-toolhead", "label": "Toolhead", "default": "#ffe14a" },
+    { "var": "--cr-tile-temperature", "label": "Temperatures", "default": "#ffd0a8" },
+    { "var": "--cr-tile-extruder", "label": "Extruder", "default": "#ffd0a8" },
+    { "var": "--cr-tile-machine", "label": "Machine", "default": "#c8f0a8" },
+    { "var": "--cr-tile-miscellaneous", "label": "Miscellaneous", "default": "#b9dcff" }
+  ],
+  "presets": ["#ffe14a", "#ffd0a8", "#b9dcff", "#ffc2d4", "#e4d0ff", "#c8f0a8", "#fffdf8"],
+  "macroColor": "--cr-paper"
+}

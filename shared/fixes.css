@@ -1,0 +1,176 @@
+/* fixes.css — shared fit fixes for Mainsail 2.19 / Vuetify 2, for themes that import it.
+   Imported by custom.css after layout.css.
+   Structure only: no colors, so each theme paints these parts itself.
+   Every rule is scoped to dark mode. In light mode Mainsail stays stock.
+   :where() adds no specificity, so the scope does not change which rule wins.
+   Sections: buttons, outlined fields, toolhead, slider inputs, Extruder factor column, panels and dialogs. */
+
+/* ---------- buttons --------------------------------------------------- */
+/* Vuetify's hover and focus overlay. Themes draw hover and focus themselves. */
+.v-application:where(.theme--dark) .v-btn::before { opacity: 0 !important; }
+.v-application:where(.theme--dark) .v-btn .v-btn__content {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.15 !important;
+}
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-size--small { height: 28px !important; font-size: 12px !important; }
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__content { position: relative; overflow: visible !important; }
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item--active::before { opacity: 0 !important; }
+:where(.v-application.theme--dark) .v-navigation-drawer--mini-variant .v-navigation-drawer__image { display: none !important; }
+
+/* ---------- outlined fields ------------------------------------------- */
+/* Border lives on the slot. A fieldset fill covers the stroke, and the legend notches the top. */
+.v-application:where(.theme--dark) .v-text-field--outlined fieldset {
+  border: none !important;
+  background: transparent !important;
+  top: 0 !important;
+}
+.v-application:where(.theme--dark) .v-text-field--outlined fieldset legend { width: 0 !important; }
+.v-application:where(.theme--dark) .v-text-field--outlined .v-label {
+  overflow: visible !important;
+  height: auto !important;
+  line-height: 1.15 !important;
+}
+/* Floating label sits above the slot: one slot height (~28px) up, at 75 %. */
+:where(.v-application.theme--dark) .v-card.panel .v-text-field--outlined .v-label--active {
+  transform: translateY(-28px) scale(0.75) !important;
+}
+:where(.v-application.theme--dark) .v-card.panel .v-text-field--outlined { margin-top: 8px !important; }
+/* Second-row labels (Acceleration, Min. Cruise Ratio) clear the row above. */
+:where(.v-application.theme--dark) .machine-settings-panel .row + .row .v-text-field--outlined { margin-top: 30px !important; }
+:where(.v-application.theme--dark) .v-card.panel .v-text-field__details { display: none !important; }
+:where(.v-application.theme--dark) #page-container .v-card.panel .row { margin-top: 0 !important; }
+
+/* ---------- toolhead -------------------------------------------------- */
+:where(.v-application.theme--dark) .toolhead-control-panel .v-subheader {
+  height: auto !important;
+  min-height: 32px;
+  overflow: visible !important;
+  line-height: 1.4 !important;
+  padding-top: 6px !important;
+}
+:where(.v-application.theme--dark) .toolhead-control-panel .v-btn.v-size--default { height: 38px !important; }
+:where(.v-application.theme--dark) .toolhead-control-panel .v-btn.v-size--default .v-btn__content {
+  line-height: 1 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* ---------- slider rows ----------------------------------------------- */
+/* output_pin rows have no leading v-icon. v-icon is a span, so :not(.v-icon) stays off fan rows.
+   The 24px gap holds the bulb the theme draws in ::before, so the slider shares x with the fan rows. */
+:where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span:not(.v-icon):not(.font-weight-bold):first-child {
+  position: relative;
+  overflow: visible;
+  box-sizing: border-box;
+  flex: 0 0 calc(var(--sl-slider-label, 128px) + 24px) !important;
+  padding-left: 24px;
+}
+:where(.v-application.theme--dark) .v-card.panel ._slider-input .v-text-field__slot { justify-content: center !important; }
+:where(.v-application.theme--dark) .v-card.panel ._slider-input input {
+  flex: 0 0 2.5em !important;
+  width: 2.5em !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
+.v-application:where(.theme--dark) .v-slider__thumb::before { opacity: 0 !important; }
+
+/* ---------- Extruder: tall factor readout with a vertical slider ------- */
+:where(.v-application.theme--dark) .extruder-control-panel > header + div > .container:has(._tool-slider-subheader) {
+  align-self: stretch;
+  display: flex !important;
+  flex-direction: column;
+}
+:where(.v-application.theme--dark) .extruder-control-panel > header + div > .container:has(._tool-slider-subheader) > .row {
+  flex: 1 1 auto;
+  margin: 0 !important;
+}
+:where(.v-application.theme--dark) .v-card.panel.extruder-control-panel .col:has(> ._tool-slider-subheader) {
+  display: grid !important;
+  height: 100%;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto minmax(110px, 1fr);
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: center;
+  padding: 6px 8px 8px !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel ._tool-slider-subheader > .v-icon { grid-column: 1; grid-row: 1; }
+:where(.v-application.theme--dark) .extruder-control-panel ._tool-slider-subheader > span:not(.v-icon):not(.font-weight-bold) {
+  grid-column: 2;
+  grid-row: 1;
+  flex: none !important;
+  width: auto !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) > .v-card__text:has(> .v-input__slider) {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+  width: 44px !important;
+  height: 100% !important;
+  min-height: 110px;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel ._tool-slider-subheader > form {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  align-self: stretch;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-input__control,
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-input__slot,
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-text-field__slot {
+  height: 100% !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) .v-input__slider .v-input__control {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) .v-slider {
+  width: 88px !important;
+  min-width: 88px !important;
+  max-width: none !important;
+  flex: 1 1 88px !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) .v-slider__track-container {
+  width: 88px !important;
+  max-width: none !important;
+  left: 0 !important;
+}
+
+/* ---------- panels and dialogs ---------------------------------------- */
+:where(.v-application.theme--dark) .v-card.panel.mb-3,
+:where(.v-application.theme--dark) .v-card.panel.mb-md-6 { margin-bottom: 16px !important; }
+:where(.v-application.theme--dark) .temperature-panel .v-toolbar__items > .d-flex > div {
+  display: flex !important;
+  align-items: center !important;
+  height: 100%;
+}
+:where(.v-application.theme--dark) .status-panel .v-card__text,
+:where(.v-application.theme--dark) .status-panel .v-window-item { padding: 0 !important; }
+:where(.v-application.theme--dark) .status-panel .v-data-table__empty-wrapper td { border-bottom: none !important; }
+/* Interface Settings is a vertical tab list. 111px is the dialog title bar plus its padding. */
+:where(.v-application.theme--dark) .settings-menu-dialog .settings-tabs-bar { height: 500px !important; max-height: calc(var(--app-height, 100vh) - 111px); }
+.v-application:where(.theme--dark) .v-menu__content .v-list { background: transparent !important; }

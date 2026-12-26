@@ -1,0 +1,81 @@
+/* layout.css — shared page structure, used by every theme here.
+   Imported by custom.css.
+   Visual tokens are optional: every var() below carries a fallback.
+   Sections: page grid, one-row sliders, Extruder two-column, macro-group grid. */
+
+/* ---------- 1. page layout --------------------------------------------- */
+#page-container { max-width: none !important; padding: 12px 16px !important; }
+.v-application .v-main__wrap > .container { padding-top: 12px !important; padding-bottom: 12px !important; }
+#page-container .row { margin: -6px !important; }
+#page-container .row > .col, #page-container .row > [class*='col-'] { padding: 6px !important; }
+
+/* ---------- 2. slider rows: one line ----------------------------------- */
+.v-card.panel .col:has(> ._fan-slider-subheader),
+.v-card.panel .col:has(> ._tool-slider-subheader) {
+  display: flex !important; flex-wrap: wrap; align-items: center; column-gap: 8px;
+  padding: 4px 12px !important; min-height: 32px;
+}
+.v-card.panel ._fan-slider-subheader,
+.v-card.panel ._tool-slider-subheader { display: contents; }
+.v-card.panel ._fan-slider-subheader > .v-icon:first-child,
+.v-card.panel ._tool-slider-subheader > .v-icon:first-child { flex: 0 0 auto; margin-right: 0 !important; color: var(--sl-text-faint, inherit); font-size: 16px !important; }
+.v-card.panel ._fan-slider-subheader > span:not(.font-weight-bold),
+.v-card.panel ._tool-slider-subheader > span:not(.font-weight-bold) {
+  flex: 0 0 var(--sl-slider-label, 120px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 13px; color: var(--sl-text, inherit);
+}
+.v-card.panel ._tool-slider-subheader > .v-btn { flex: 0 0 auto; margin-left: 0 !important; }
+.v-card.panel ._fan-slider-subheader > .spacer,
+.v-card.panel ._tool-slider-subheader > .spacer { display: none; }
+.v-card.panel ._fan-slider-subheader > .spacer ~ *,
+.v-card.panel ._tool-slider-subheader > .spacer ~ * { order: 6; flex: 0 0 auto; }
+.v-card.panel ._fan-slider-subheader > .spacer ~ .font-weight-bold,
+.v-card.panel ._fan-slider-subheader > .spacer ~ .v-icon,
+.v-card.panel ._tool-slider-subheader > .spacer ~ .font-weight-bold { margin-left: auto; font-family: var(--sl-mono, ui-monospace, Consolas, monospace); font-weight: 500 !important; }
+.v-card.panel ._fan-slider-subheader > .spacer ~ small { margin-left: auto; margin-right: 6px; color: var(--sl-text-dim, inherit); }
+.v-card.panel .col > .v-card__text:has(> .v-input__slider) {
+  order: 5; flex: 1 1 140px; width: auto !important; min-width: 120px; max-width: var(--sl-slider-max, 240px);
+  margin-left: auto; padding: 0 !important;
+}
+.v-card.panel ._slider-input { margin-left: 2px !important; min-width: 64px !important; max-width: 76px !important; padding-top: 0 !important; }
+.v-card.panel ._slider-input .v-input__slot { min-height: 26px !important; padding: 0 8px !important; }
+.v-card.panel ._slider-input input { font-size: 12.5px; padding: 2px 0 !important; text-align: right; }
+.v-card.panel ._slider-input .v-text-field__suffix { font-size: 11px; }
+.v-card.panel .col > ._error-msg { order: 7; flex-basis: 100%; }
+.miscellaneous-panel .container { padding: 0 !important; }
+.miscellaneous-panel .container > .row { margin: 0 !important; }
+.miscellaneous-panel > header + div { padding: 4px 0; }
+
+/* ---------- 3. Extruder: two columns ---------------------------------- */
+.extruder-control-panel > header + div {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: start;
+}
+.extruder-control-panel > header + div > * { grid-column: 1 / -1; min-width: 0; }
+.extruder-control-panel > header + div > .v-divider { display: none; }
+.extruder-control-panel > header + div > .container:has(._tool-slider-subheader),
+.extruder-control-panel > header + div > div:not(.container):not(.mb-3):not(:has(._btn-group)) { grid-column: auto; }
+.extruder-control-panel .container { padding: 8px 12px !important; }
+.extruder-control-panel > header + div > .mb-3 { margin-bottom: 4px !important; }
+.extruder-control-panel .container > .row > .col { padding: 4px 6px !important; }
+
+/* ---------- 4. macro groups: uniform grid, optional half width ------ */
+.v-card.panel[class*="macrogroup_"] .v-card__text { padding: 8px !important; }
+.v-card.panel[class*="macrogroup_"] .v-card__text .col.text-center {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 6px; padding: 2px !important; text-align: left;
+}
+.v-card.panel[class*="macrogroup_"] .v-item-group.d-inline-flex { display: flex !important; margin: 0 !important; min-width: 0; }
+.v-card.panel[class*="macrogroup_"] .v-item-group.d-inline-flex > .v-btn.flex-grow-1 {
+  /* Shrinks to leave room for the parameter arrow next to it; width: 100% pushed that arrow under the next button. */
+  flex: 1 1 0 !important; min-width: 0 !important; width: auto; margin: 0 !important; justify-content: center;
+}
+.v-card.panel[class*="macrogroup_"] .v-btn .v-btn__content { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; line-height: 32px; }
+@media (min-width: 960px) {
+  #page-container .col:has(> .v-card.panel) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 12px; align-items: start; align-content: start;
+  }
+  /* A tile is full width unless user.css sets --tile-span: auto on it (half width). */
+  #page-container .col:has(> .v-card.panel) > * { grid-column: var(--tile-span, 1 / -1); min-width: 0; }
+}

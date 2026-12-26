@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme settings</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #17191d; color: #f1f2f4; font: 17px/1.45 "Segoe UI", Roboto, system-ui, sans-serif; }
+    main { max-width: 820px; margin: 0 auto; padding: 24px 18px 48px; }
+    h1 { margin: 12px 0 4px; font-size: 30px; }
+    h2 { margin: 0 0 4px; font-size: 20px; }
+    p { margin: 0 0 12px; }
+    a { color: #9ccbff; }
+    .quiet { color: #c3c7ce; }
+    section { background: #22252b; border: 1px solid #3b4049; border-radius: 10px; padding: 16px; margin: 0 0 16px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 0; border-top: 1px solid #3b4049; }
+    .row > .name { flex: 1 1 110px; overflow-wrap: anywhere; }
+    .swatch { width: 34px; height: 34px; padding: 0; border: 2px solid #8b929d; border-radius: 6px; cursor: pointer; }
+    input[type="color"] { width: 48px; height: 36px; padding: 2px; border: 2px solid #8b929d; border-radius: 6px; background: #17191d; cursor: pointer; }
+    .row:has(.auto:checked) input[type="color"] { opacity: .3; }
+    label { display: inline-flex; align-items: center; gap: 6px; }
+    input[type="checkbox"] { width: 20px; height: 20px; }
+    button.action { min-height: 44px; padding: 0 20px; font: inherit; font-weight: 600; color: #10131a; background: #9ccbff; border: 0; border-radius: 6px; cursor: pointer; }
+    button.plain { color: #f1f2f4; background: #3b4049; }
+    button:disabled { opacity: .5; cursor: default; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    #status { min-height: 1.5em; margin: 14px 0 0; font-weight: 600; }
+    #status.bad { color: #ffb0a3; }
+    #preview { display: block; max-width: 220px; max-height: 120px; margin: 0 0 12px; }
+    #preview:not([src]) { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">Back to the dashboard</a>
+    <h1 id="title">Theme settings</h1>
+    <p class="quiet">Changes apply to every browser that opens this printer.</p>
+    <form id="form" hidden>
+      <section>
+        <h2>Colors</h2>
+        <div id="colors"></div>
+      </section>
+      <section>
+        <h2>Macro groups</h2>
+        <p class="quiet" id="groups-note"></p>
+        <div id="groups"></div>
+      </section>
+      <section>
+        <h2>Logo</h2>
+        <p class="quiet">Shown at the bottom of the open side menu. SVG, PNG, JPG or WebP; a transparent background looks best.</p>
+        <img id="preview" alt="Current logo">
+        <div class="actions">
+          <input id="logo" type="file" accept=".svg,.png,.jpg,.jpeg,.webp" aria-label="Choose a logo">
+          <button class="action plain" id="no-logo" type="button">Remove logo</button>
+        </div>
+      </section>
+      <div class="actions">
+        <button class="action" id="save" type="submit">Save</button>
+        <button class="action plain" id="reset" type="button">Fill in the default colors</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    const THEME = '/server/files/config/.theme/'
+    const BLOCK = /\/\* settings:begin \*\/[\s\S]*?\/\* settings:end \*\//
+    const HEX = /^#[0-9a-f]{6}$/i
+    const GROUP_ID = /^[0-9a-z-]+$/i
+    const LOGO_TYPES = ['svg', 'png', 'jpg', 'jpeg', 'webp']
+    const $ = (id) => document.getElementById(id)
+    let theme = null
+    let groups = []
+    let kept = []            // rules for groups this page could not list; written back unchanged
+    let logo = 'none'        // the value of --user-logo
+    let logoFile = null      // a picked file, uploaded on Save
+
+    function say(text, bad = false) {
+      $('status').textContent = text
+      $('status').classList.toggle('bad', bad)
+    }
+
+    function make(tag, props = {}, ...children) {
+      const el = Object.assign(document.createElement(tag), props)
+      el.append(...children)
+      return el
+    }
+
+    async function readText(name) {
+      const response = await fetch(THEME + name + '?t=' + Date.now(), { cache: 'no-store' })
+      if (!response.ok) throw new Error('Could not read ' + name + ' (' + response.status + ').')
+      return response.text()
+    }
+
+    async function upload(name, content) {
+      const body = new FormData()
+      body.append('root', 'config')
+      body.append('path', '.theme')
+      body.append('file', new File([content], name))
+      const response = await fetch('/server/files/upload', { method: 'POST', body })
+      if (!response.ok) throw new Error('Could not save ' + name + ' (' + response.status + ').')
+    }
+
+    // Mainsail keeps the macro groups in Moonraker's database. This only reads them.
+    async function readGroups() {
+      const response = await fetch('/server/database/item?namespace=mainsail&key=macros.macrogroups', { cache: 'no-store' })
+      if (response.status === 404) return []
+      if (!response.ok) throw new Error('Could not read the macro groups (' + response.status + ').')
+      const value = (await response.json()).result.value || {}
+      return Object.entries(value).filter(([id]) => GROUP_ID.test(id)).map(([id, g]) => ({ id, name: String(g.name || id) }))
+    }
+
+    function colorInput(label, value, onPick) {
+      const input = make('input', { type: 'color', value })
+      input.setAttribute('aria-label', label)
+      input.addEventListener('input', () => onPick && onPick())
+      const swatches = theme.presets.filter((hex) => HEX.test(hex)).map((hex) => {
+        const button = make('button', { type: 'button', className: 'swatch', title: hex })
+        button.style.background = hex
+        button.setAttribute('aria-label', label + ' ' + hex)
+        button.addEventListener('click', () => { input.value = hex; if (onPick) onPick() })
+        return button
+      })
+      return { input, swatches }
+    }
+
+    function draw(css) {
+      const block = (css.match(BLOCK) || [''])[0]
+      if (!block) throw new Error('user.css has no "settings:begin" and "settings:end" lines. Put them back, or reinstall the theme.')
+      const valueOf = (name) => (block.match(new RegExp(name + '\\s*:\\s*([^;]+);')) || [])[1]?.trim()
+
+      theme.colors.forEach((color) => {
+        const value = valueOf(color.var)
+        const { input, swatches } = colorInput(color.label, HEX.test(value) ? value : color.default)
+        color.input = input
+        $('colors').append(make('div', { className: 'row' }, make('span', { className: 'name', textContent: color.label }), ...swatches, input))
+      })
+
+      const saved = new Map([...block.matchAll(/^\.v-card\.panel\.macrogroup_([0-9a-z-]+)_panel \{([^}]*)\}$/gim)].map((m) => [m[1], m]))
+      kept = [...saved].filter(([id]) => !groups.some((g) => g.id === id)).map(([, m]) => m[0])
+      $('groups-note').textContent = groups.length
+        ? 'Read from this printer.' + (theme.macroColor ? ' Untick "Automatic" to pick a color.' : '') + ' Half width puts two small groups side by side.'
+        : 'This printer has no macro groups. Make some in Mainsail under Interface Settings, Macros (expert mode), then come back.'
+      groups.forEach((group) => {
+        const rule = saved.get(group.id)?.[2] || ''
+        const row = make('div', { className: 'row' }, make('span', { className: 'name', textContent: group.name }))
+        if (theme.macroColor) {
+          const own = (rule.match(new RegExp(theme.macroColor + ':\\s*(#[0-9a-f]{6})', 'i')) || [])[1]
+          group.auto = make('input', { type: 'checkbox', className: 'auto', checked: !own })
+          const { input, swatches } = colorInput(group.name, own || theme.presets[0] || '#ffffff', () => { group.auto.checked = false })
+          group.input = input
+          row.append(make('label', {}, group.auto, 'Automatic'), ...swatches, input)
+        }
+        group.half = make('input', { type: 'checkbox', checked: /--tile-span:\s*auto/.test(rule) })
+        row.append(make('label', {}, group.half, 'Half width'))
+        $('groups').append(row)
+      })
+
+      logo = valueOf('--user-logo') || 'none'
+      const file = logo.match(/^url\("([^"?]+)/)
+      if (file) $('preview').src = THEME + file[1] + '?t=' + Date.now()
+      theme.logoHeight = valueOf('--user-logo-height') || '110px'
+    }
+
+    function settingsBlock() {
+      const lines = theme.colors.map((c) => '  ' + c.var + ': ' + c.input.value + ';')
+      const rules = groups.map((g) => {
+        const parts = []
+        if (theme.macroColor && !g.auto.checked) parts.push(theme.macroColor + ': ' + g.input.value + ';')
+        if (g.half.checked) parts.push('--tile-span: auto;')
+        return parts.length ? '.v-card.panel.macrogroup_' + g.id + '_panel { ' + parts.join(' ') + ' }' : ''
+      }).filter(Boolean)
+      return ['/* settings:begin */', ':root {', ...lines, '  --user-logo: ' + logo + ';', '  --user-logo-height: ' + theme.logoHeight + ';', '}', ...rules, ...kept, '/* settings:end */'].join('\n')
+    }
+
+    async function save() {
+      if (logoFile) {
+        const ext = logoFile.name.split('.').pop().toLowerCase()
+        const name = 'user-logo.' + ext
+        await upload(name, logoFile)
+        logo = 'url("' + name + '?v=' + Date.now() + '")'
+        logoFile = null
+      }
+      // Read again: the file may have been edited since this page was opened.
+      const css = await readText('user.css')
+      if (!BLOCK.test(css)) throw new Error('user.css has no "settings:begin" and "settings:end" lines. Nothing was saved.')
+      const next = css.replace(BLOCK, () => settingsBlock())
+      await upload('user.css', next)
+      if (await readText('user.css') !== next) throw new Error('The saved file does not match. Try again.')
+      // Refresh this browser's copy, at the address custom.css uses.
+      const address = ((await readText('custom.css')).match(/url\("(user\.css[^"]*)"\)/) || [])[1] || 'user.css'
+      await fetch(THEME + address, { cache: 'reload' })
+    }
+
+    $('form').addEventListener('submit', async (event) => {
+      event.preventDefault()
+      $('save').disabled = true
+      say('Saving…')
+      try {
+        await save()
+        say('Saved. Open the dashboard. If another browser still shows the old look, press Ctrl+Shift+R there.')
+      } catch (err) {
+        say(err.message || 'Could not save.', true)
+      } finally {
+        $('save').disabled = false
+      }
+    })
+
+    $('reset').addEventListener('click', () => {
+      theme.colors.forEach((c) => { c.input.value = c.default })
+      groups.forEach((g) => { if (g.auto) g.auto.checked = true })
+      say('Default colors are filled in. Press Save to keep them.')
+    })
+
+    $('logo').addEventListener('change', () => {
+      const file = $('logo').files[0]
+      if (!file) return
+      if (!LOGO_TYPES.includes(file.name.split('.').pop().toLowerCase())) {
+        $('logo').value = ''
+        say('That file type is not supported.', true)
+        return
+      }
+      logoFile = file
+      $('preview').src = URL.createObjectURL(file)
+      say('Press Save to use this logo.')
+    })
+
+    $('no-logo').addEventListener('click', () => {
+      logo = 'none'
+      logoFile = null
+      $('logo').value = ''
+      $('preview').removeAttribute('src')
+      say('Press Save to remove the logo.')
+    })
+
+    async function load() {
+      try {
+        theme = JSON.parse(await readText('settings.json'))
+        groups = await readGroups()
+        draw(await readText('user.css'))
+        $('title').textContent = theme.name + ' settings'
+        $('form').hidden = false
+      } catch (err) {
+        say(err.message || 'Could not read the theme.', true)
+      }
+    }
+    load()
+  </script>
+</body>
+</html>

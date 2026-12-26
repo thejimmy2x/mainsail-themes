@@ -1,0 +1,17 @@
+/* Your settings for Crayon. This file is loaded last and is kept when you update the theme.
+   The Theme settings page rewrites only the part between the two "settings" lines. */
+
+/* settings:begin */
+:root {
+  --cr-tile-status: #b9dcff;
+  --cr-tile-toolhead: #ffe14a;
+  --cr-tile-temperature: #ffd0a8;
+  --cr-tile-extruder: #ffd0a8;
+  --cr-tile-machine: #c8f0a8;
+  --cr-tile-miscellaneous: #b9dcff;
+  --user-logo: none;
+  --user-logo-height: 110px;
+}
+/* settings:end */
+
+/* Your own CSS goes below this line. */
