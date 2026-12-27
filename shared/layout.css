@@ -1,4 +1,4 @@
-/* layout.css — shared page structure, used by every theme here.
+/* layout.css: shared page structure, used by every theme here.
    Imported by custom.css.
    Visual tokens are optional: every var() below carries a fallback.
    Sections: page grid, one-row sliders, Extruder two-column, macro-group grid. */

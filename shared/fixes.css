@@ -1,9 +1,9 @@
-/* fixes.css — shared fit fixes for Mainsail 2.19 / Vuetify 2, for themes that import it.
-   Imported by custom.css after layout.css.
+/* fixes.css: shared fit fixes for Mainsail 2.19 / Vuetify 2.
+   Imported by custom.css after layout.css, before the theme.
    Structure only: no colors, so each theme paints these parts itself.
    Every rule is scoped to dark mode. In light mode Mainsail stays stock.
    :where() adds no specificity, so the scope does not change which rule wins.
-   Sections: buttons, outlined fields, toolhead, slider inputs, Extruder factor column, panels and dialogs. */
+   Sections: buttons, outlined fields, toolhead, slider rows, Extruder, panels and dialogs, phone width, your logo. */
 
 /* ---------- buttons --------------------------------------------------- */
 /* Vuetify's hover and focus overlay. Themes draw hover and focus themselves. */
@@ -60,7 +60,7 @@
 
 /* ---------- slider rows ----------------------------------------------- */
 /* output_pin rows have no leading v-icon. v-icon is a span, so :not(.v-icon) stays off fan rows.
-   The 24px gap holds the bulb the theme draws in ::before, so the slider shares x with the fan rows. */
+   The 24px gap holds a bulb, so the slider shares x with the fan rows. */
 :where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span:not(.v-icon):not(.font-weight-bold):first-child {
   position: relative;
   overflow: visible;
@@ -68,6 +68,20 @@
   flex: 0 0 calc(var(--sl-slider-label, 128px) + 24px) !important;
   padding-left: 24px;
 }
+/* The bulb. It takes the color of the row's name. */
+:where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span:not(.v-icon):not(.font-weight-bold):first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1m3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1m3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span.font-weight-bold { flex: 0 0 76px !important; text-align: center; }
 :where(.v-application.theme--dark) .v-card.panel ._slider-input .v-text-field__slot { justify-content: center !important; }
 :where(.v-application.theme--dark) .v-card.panel ._slider-input input {
   flex: 0 0 2.5em !important;
@@ -142,6 +156,19 @@
   align-items: center !important;
   justify-content: center !important;
 }
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) .v-input__slider {
+  position: absolute !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 120px !important;
+  min-width: 120px !important;
+  max-width: none !important;
+  height: 36px !important;
+  left: 50% !important;
+  top: 50% !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) rotate(-90deg) !important;
+}
 :where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) .v-input__slider .v-input__control {
   flex: 1 1 auto !important;
   width: auto !important;
@@ -159,6 +186,17 @@
   max-width: none !important;
   left: 0 !important;
 }
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input {
+  flex: 0 0 auto !important;
+  width: 4.2ch !important;
+  min-width: 0 !important;
+  max-width: 80% !important;
+  font-size: 40px !important;
+  font-weight: 700;
+  height: auto !important;
+  line-height: 1 !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-text-field__suffix { font-size: 22px !important; }
 
 /* ---------- panels and dialogs ---------------------------------------- */
 :where(.v-application.theme--dark) .v-card.panel.mb-3,
@@ -174,3 +212,20 @@
 /* Interface Settings is a vertical tab list. 111px is the dialog title bar plus its padding. */
 :where(.v-application.theme--dark) .settings-menu-dialog .settings-tabs-bar { height: 500px !important; max-height: calc(var(--app-height, 100vh) - 111px); }
 .v-application:where(.theme--dark) .v-menu__content .v-list { background: transparent !important; }
+
+/* ---------- phone width ----------------------------------------------- */
+@media (max-width: 599px) {
+  :where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input { font-size: 26px !important; }
+}
+
+/* ---------- your logo --------------------------------------------------- */
+/* --user-logo is set in user.css, by hand or on the Theme page. "none" shows nothing. */
+.v-application.theme--dark .v-navigation-drawer__image::after {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 68px;
+  height: var(--user-logo-height, 110px);
+  background: var(--user-logo, none) center bottom / contain no-repeat;
+}

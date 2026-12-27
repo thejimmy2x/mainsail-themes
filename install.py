@@ -140,11 +140,11 @@ def install(theme, config, web):
         build_library(config / LIBRARY)
         try:
             shutil.copy(HERE / "page" / PAGE, web / PAGE)
-            print(f"Settings page: open Theme in Mainsail's side menu (/{PAGE})")
+            print(f"Theme page: open Theme in Mainsail's side menu (/{PAGE})")
         except OSError as err:
-            print(f"The settings page could not be copied to {web}: {err}. You can still edit user.css by hand.")
+            print(f"The Theme page could not be copied to {web}: {err}. You can still edit user.css by hand.")
     else:
-        print(f"Mainsail was not found in {web}, so the settings page was left out. Use --web to say where it is.")
+        print(f"Mainsail was not found in {web}, so the Theme page was left out. Use --web to say where it is.")
     print("Reload Mainsail with Ctrl+Shift+R.")
 
 
@@ -154,11 +154,10 @@ def uninstall(config, web):
         sys.exit("None of these themes is installed. Nothing was changed.")
     set_aside(live, store)
     remove(config / LIBRARY)
-    # The newest one set aside is what was in use just before.
-    numbered = lambda p: int((p.name.split("-") + ["1"])[1])
-    originals = sorted((p for p in store.glob("original*") if re.fullmatch(r"original(-\d+)?", p.name)), key=numbered)
+    # original, original-2, original-3: the highest number is what was in use just before.
+    originals = [p for p in store.glob("original*") if re.fullmatch(r"original(-\d+)?", p.name)]
     if originals:
-        originals[-1].rename(live)
+        max(originals, key=lambda p: int(p.name.partition("-")[2] or 1)).rename(live)
         print("Put your earlier theme back.")
     else:
         print("Removed. Mainsail is back to its stock look.")
@@ -166,6 +165,8 @@ def uninstall(config, web):
         (web / PAGE).unlink()
     except FileNotFoundError:
         pass
+    except OSError as err:
+        print(f"The Theme page could not be removed: {err}. Delete {web / PAGE} by hand.")
     print(f"Your theme settings are kept in {store}. Reload Mainsail with Ctrl+Shift+R.")
 
 

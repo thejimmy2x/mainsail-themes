@@ -539,23 +539,6 @@ html { scrollbar-color: var(--nd-edge) var(--nd-void); }
 /* Values on the right of a row are cyan. */
 :where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-subheader > span.font-weight-bold,
 :where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span.font-weight-bold { color: var(--nd-cyan) !important; }
-:where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span.font-weight-bold {
-  flex: 0 0 76px !important;
-  text-align: center;
-}
-/* Mainsail draws no icon for an output_pin row. Paint a bulb in the gap fixes.css leaves. */
-:where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span:not(.v-icon):not(.font-weight-bold):first-child::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  transform: translateY(-50%);
-  background: var(--nd-yellow);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1m3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1m3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
 /* Miscellaneous: 14px left inset keeps the fan and bulb icons inside the frame. */
 :where(.v-application.theme--dark) .miscellaneous-panel > header + div { padding: 4px 10px 4px 14px !important; }
 
@@ -569,35 +552,8 @@ html { scrollbar-color: var(--nd-edge) var(--nd-void); }
   color: var(--nd-cyan) !important;
   text-shadow: none !important;
 }
-/* Extrusion factor: the slider turns vertical beside a tall value. */
-:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) .v-input__slider {
-  position: absolute !important;
-  width: 120px !important;
-  max-width: none !important;
-  min-width: 120px !important;
-  height: 36px !important;
-  left: 50% !important;
-  top: 50% !important;
-  margin: 0 !important;
-  transform: translate(-50%, -50%) rotate(-90deg) !important;
-  display: flex !important;
-  align-items: center !important;
-}
-:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input {
-  flex: 0 0 auto !important;
-  width: 4.2ch !important;
-  min-width: 0 !important;
-  max-width: 80% !important;
-  font-size: 40px !important;
-  font-weight: 700;
-  height: auto !important;
-  line-height: 1 !important;
-  color: var(--nd-cyan) !important;
-}
-:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-text-field__suffix {
-  font-size: 22px !important;
-  color: var(--nd-cyan) !important;
-}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input { color: var(--nd-cyan) !important; }
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-text-field__suffix { color: var(--nd-cyan) !important; }
 
 /* ---------- 12. sliders, progress, switches ----------------------------- */
 .v-application:where(.theme--dark) .v-slider__track-container { height: 4px !important; }
@@ -799,23 +755,10 @@ html { scrollbar-color: var(--nd-edge) var(--nd-void); }
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button .d-none { display: none !important; }
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button.v-btn--icon { width: 48px !important; padding: 0 !important; }
   :where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 18px !important; }
-  :where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input { font-size: 26px !important; }
 }
 
 /* ---------- 18. reduced motion ------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   .v-application.theme--dark::before { animation: none; }
   :where(.v-application.theme--dark) .status-panel .v-progress-linear .v-progress-linear__determinate::after { animation: none; display: none; }
-}
-
-/* ---------- your logo --------------------------------------------------- */
-/* --user-logo is set in user.css, by hand or on the Theme settings page. "none" shows nothing. */
-.v-application.theme--dark .v-navigation-drawer__image::after {
-  content: "";
-  position: absolute;
-  left: 28px;
-  right: 28px;
-  bottom: 68px;
-  height: var(--user-logo-height, 110px);
-  background: var(--user-logo, none) center bottom / contain no-repeat;
 }

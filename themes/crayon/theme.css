@@ -14,12 +14,8 @@
   --cr-paper: #fffdf8;
   --cr-yellow: #ffe14a;
   --cr-blue: #b9dcff;
-  --cr-pink: #ffc2d4;
-  --cr-green: #c8f0a8;
-  --cr-purple: #e4d0ff;
-  --cr-orange: #ffd0a8;
   --cr-red: #e4574a;
-  /* Text colour for whatever sits on paper. Panels recompute it from their tile colour; elsewhere it is ink. */
+  /* Text color for whatever sits on paper. Panels recompute it from their tile color; elsewhere it is ink. */
   --cr-on-paper: var(--cr-ink);
   /* Tile papers. user.css overrides these. */
   --cr-tile-status: #b9dcff;
@@ -109,13 +105,6 @@ html { scrollbar-color: var(--cr-ink) var(--cr-manila); }
   min-width: 0 !important;
   overflow: hidden;
 }
-.v-application .v-btn .v-btn__content {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 1.15 !important;
-}
 
 .v-app-bar.topbar {
   background: var(--cr-ink) !important;
@@ -126,7 +115,6 @@ html { scrollbar-color: var(--cr-ink) var(--cr-manila); }
   box-shadow: none !important;
   overflow: visible !important;
 }
-.v-app-bar.topbar .v-toolbar__content { position: relative; overflow: visible !important; }
 .v-app-bar.topbar .v-toolbar__title {
   max-width: calc(50vw - 220px);
   overflow: hidden;
@@ -199,11 +187,9 @@ img.nav-logo {
 .v-navigation-drawer .v-list-item:hover .v-list-item__title,
 .v-navigation-drawer .v-list-item:hover .v-icon { color: var(--cr-ink) !important; }
 .v-navigation-drawer .v-list-item--active { background: var(--cr-yellow) !important; }
-.v-navigation-drawer .v-list-item--active::before { opacity: 0 !important; }
 .v-navigation-drawer .v-list-item--active .v-list-item__title,
 .v-navigation-drawer .v-list-item--active .text-h6,
 .v-navigation-drawer .v-list-item--active .v-icon { color: var(--cr-ink) !important; }
-.v-navigation-drawer--mini-variant .v-navigation-drawer__image { display: none !important; }
 
 .v-sheet.v-card.theme--dark,
 .v-application .v-card.panel.theme--dark {
@@ -234,7 +220,6 @@ img.nav-logo {
 .v-card.panel.status-panel { --cr-paper: var(--cr-tile-status); }
 .v-card.panel.machine-settings-panel { --cr-paper: var(--cr-tile-machine); }
 .v-application .v-card.panel.theme--dark { background: var(--cr-paper) !important; }
-.v-card.panel.mb-3, .v-card.panel.mb-md-6 { margin-bottom: 16px !important; }
 
 .v-card.panel .v-toolbar.v-sheet {
   background: transparent !important;
@@ -258,7 +243,7 @@ img.nav-logo {
 .v-card.panel .v-toolbar .v-icon,
 .v-card.panel .panel-toolbar .v-btn .v-icon,
 .v-card.panel .v-icon:not(.temperature-panel td.icon > .v-icon) { color: var(--cr-on-paper) !important; }
-/* Temperature rows: the icon keeps the colour of its chart line (Mainsail sets it inline),
+/* Temperature rows: the icon keeps the color of its chart line (Mainsail sets it inline),
    on the same ink as the chart plate, so a row can be matched to its line. */
 .temperature-panel td.icon > .v-icon {
   background: var(--cr-ink);
@@ -288,7 +273,6 @@ img.nav-logo {
 .v-menu__content .text--secondary,
 .v-menu__content .text--disabled { color: var(--cr-ink) !important; }
 
-.v-application .v-btn::before { opacity: 0 !important; }
 .v-application .v-btn:not(.v-btn--icon):not(.v-btn--round):not(.v-btn--fab):not(.emergency-button) {
   border-radius: 999px !important;
   border: 3px solid var(--cr-ink) !important;
@@ -296,7 +280,6 @@ img.nav-logo {
   background-image: none !important;
 }
 .v-card.panel .v-btn.v-size--default { height: 34px !important; padding: 0 12px !important; font-size: 14px !important; }
-.v-card.panel .v-btn.v-size--small { height: 28px !important; font-size: 12px !important; }
 .v-card.panel[class*="macrogroup_"] .v-btn,
 .v-card.panel[class*="macrogroup_"] .v-btn .v-btn__content {
   font-family: var(--cr-body) !important;
@@ -342,7 +325,7 @@ img.nav-logo {
 .v-card.panel .v-btn.v-btn--has-bg.error:hover .v-btn__content,
 .v-card.panel .v-btn.v-btn--has-bg.error:hover .v-icon { color: var(--cr-yellow) !important; }
 /* Buttons with no fill of their own (text, outlined, plain, icon): Vuetify leaves the label white,
-   which vanishes on paper. The label takes the text colour of the paper it sits on. */
+   which vanishes on paper. The label takes the text color of the paper it sits on. */
 .v-application .v-card .v-btn:not(.v-btn--has-bg):not(.v-btn--disabled),
 .v-application .v-menu__content .v-btn:not(.v-btn--has-bg):not(.v-btn--disabled),
 .v-application .v-alert .v-btn:not(.v-btn--has-bg):not(.v-btn--disabled) { color: var(--cr-on-paper) !important; }
@@ -352,7 +335,7 @@ img.nav-logo {
 }
 /* A filled button that is off (Retract and Extrude with a cold nozzle) has to look off. */
 .v-application .v-btn.v-btn--disabled.v-btn--has-bg { opacity: .45; }
-/* State words on a tile ("empty", "detected"): the state colour is too faint on coloured paper. */
+/* State words on a tile ("empty", "detected"): the state color is too faint on colored paper. */
 .v-card.panel ._filamentRunout-subheader small { color: var(--cr-on-paper) !important; font-weight: 800; }
 /* The preheat arrow at the end of a temperature row is 24px wide: no room for a pill border. */
 .temperature-panel td.target .v-btn.v-btn--plain { border: none !important; }
@@ -383,13 +366,6 @@ img.nav-logo {
   color: var(--cr-yellow) !important;
 }
 
-/* Border lives on the slot. A fieldset background paints over its own stroke, and the legend cuts a notch. */
-.v-application .v-text-field--outlined fieldset {
-  border: none !important;
-  background: transparent !important;
-  top: 0 !important;
-}
-.v-application .v-text-field--outlined fieldset legend { width: 0 !important; }
 .v-application .v-text-field--outlined .v-input__control,
 .v-application .v-text-field--outlined .v-input__slot {
   border-radius: 16px !important;
@@ -402,29 +378,6 @@ img.nav-logo {
 }
 .v-application .v-text-field--outlined.v-input--is-focused .v-input__slot { border-color: #5b32d6 !important; }
 .v-card.panel .v-text-field--outlined input { text-align: center !important; }
-.v-card.panel .v-text-field--outlined .v-label--active {
-  transform: translateY(-28px) scale(0.75) !important;
-}
-.v-card.panel .v-text-field--outlined { margin-top: 8px !important; }
-.machine-settings-panel .row + .row .v-text-field--outlined { margin-top: 30px !important; }
-.temperature-panel .v-toolbar__items > .d-flex > div {
-  display: flex !important;
-  align-items: center !important;
-  height: 100%;
-}
-#page-container .v-card.panel .row { margin-top: 0 !important; }
-.v-application .v-text-field--outlined .v-label {
-  overflow: visible !important;
-  height: auto !important;
-  line-height: 1.15 !important;
-}
-.toolhead-control-panel .v-subheader {
-  height: auto !important;
-  min-height: 32px;
-  overflow: visible !important;
-  line-height: 1.4 !important;
-  padding-top: 6px !important;
-}
 .v-application .v-text-field:not(.v-text-field--outlined) .v-input__slot { background: #fff !important; border-radius: 16px !important; }
 .v-application .v-input input,
 .v-application .v-input textarea,
@@ -434,7 +387,6 @@ img.nav-logo {
 .v-application .v-select__slot .v-icon { color: var(--cr-ink) !important; }
 .v-card.panel .v-label { color: var(--cr-on-paper) !important; }
 .v-application .v-label { font-size: 12px; font-weight: 800; }
-.v-card.panel .v-text-field__details { display: none !important; }
 .v-card.panel ._fan-slider-subheader > span:not(.font-weight-bold),
 .v-card.panel ._tool-slider-subheader > span:not(.font-weight-bold) {
   font-family: var(--cr-body) !important;
@@ -445,27 +397,6 @@ img.nav-logo {
 .v-card.panel:not(.miniconsole-panel) .v-subheader .font-weight-bold,
 .v-card.panel:not(.miniconsole-panel) ._light-subheader span {
   color: var(--cr-on-paper) !important;
-}
-/* output_pin rows have no leading v-icon, so the name span is the first child.
-   v-icon is also a span. :not(.v-icon) keeps this off fan rows. */
-.miscellaneous-panel ._fan-slider-subheader > span:not(.v-icon):not(.font-weight-bold):first-child {
-  position: relative;
-  overflow: visible;
-  box-sizing: border-box;
-  flex: 0 0 calc(var(--sl-slider-label, 128px) + 24px) !important;
-  padding-left: 24px;
-}
-.v-card.panel ._slider-input .v-text-field__slot { justify-content: center !important; }
-.v-card.panel ._slider-input input {
-  flex: 0 0 2.5em !important;
-  width: 2.5em !important;
-  min-width: 0 !important;
-  padding: 0 !important;
-  text-align: center !important;
-}
-.miscellaneous-panel ._fan-slider-subheader > span.font-weight-bold {
-  flex: 0 0 76px !important;
-  text-align: center;
 }
 .status-panel .filesGcodeCard.v-card,
 .status-panel .filesGcodeCard .v-data-table,
@@ -479,139 +410,8 @@ img.nav-logo {
   color: var(--cr-on-paper) !important;
   width: 100% !important;
 }
-.status-panel .v-card__text,
-.status-panel .v-window-item { padding: 0 !important; }
-.status-panel .v-data-table__empty-wrapper td { border-bottom: none !important; }
 .toolhead-control-panel .v-btn {
   overflow: visible !important;
-}
-.toolhead-control-panel .v-btn.v-size--default {
-  height: 38px !important;
-}
-.toolhead-control-panel .v-btn.v-size--default .v-btn__content {
-  line-height: 1 !important;
-  height: auto !important;
-  overflow: visible !important;
-}
-.extruder-control-panel > header + div > .container:has(._tool-slider-subheader) {
-  align-self: stretch;
-  display: flex !important;
-  flex-direction: column;
-}
-.extruder-control-panel > header + div > .container:has(._tool-slider-subheader) > .row {
-  flex: 1 1 auto;
-  margin: 0 !important;
-}
-.v-card.panel.extruder-control-panel .col:has(> ._tool-slider-subheader) {
-  display: grid !important;
-  height: 100%;
-  grid-template-columns: 44px minmax(0, 1fr);
-  grid-template-rows: auto minmax(110px, 1fr);
-  column-gap: 10px;
-  row-gap: 6px;
-  align-items: center;
-  padding: 6px 8px 8px !important;
-}
-.extruder-control-panel ._tool-slider-subheader > .v-icon { grid-column: 1; grid-row: 1; }
-.extruder-control-panel ._tool-slider-subheader > span:not(.v-icon):not(.font-weight-bold) {
-  grid-column: 2;
-  grid-row: 1;
-  flex: none !important;
-  width: auto !important;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) > .v-card__text:has(> .v-input__slider) {
-  grid-column: 1;
-  grid-row: 2;
-  position: relative;
-  width: 44px !important;
-  height: 100% !important;
-  min-height: 110px;
-  min-width: 0 !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) .v-input__slider {
-  position: absolute !important;
-  width: 120px !important;
-  max-width: none !important;
-  min-width: 120px !important;
-  height: 36px !important;
-  left: 50% !important;
-  top: 50% !important;
-  margin: 0 !important;
-  transform: translate(-50%, -50%) rotate(-90deg) !important;
-}
-.extruder-control-panel ._tool-slider-subheader > form {
-  grid-column: 2;
-  grid-row: 2;
-  min-width: 0;
-  max-width: 100%;
-  height: 100%;
-  display: flex;
-  overflow: hidden;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input {
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding-top: 0 !important;
-  align-self: stretch;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-input__control,
-.extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-input__slot,
-.extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-text-field__slot {
-  height: 100% !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input {
-  flex: 0 0 auto !important;
-  width: 4.2ch !important;
-  min-width: 0 !important;
-  max-width: 80% !important;
-  font-size: 40px !important;
-  font-weight: 700;
-  height: auto !important;
-  line-height: 1 !important;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-text-field__suffix {
-  font-size: 22px !important;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) .v-input__slider {
-  display: flex !important;
-  align-items: center !important;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) .v-input__slider .v-input__control {
-  flex: 1 1 auto !important;
-  width: auto !important;
-  min-width: 0 !important;
-  max-width: none !important;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) .v-slider {
-  width: 88px !important;
-  min-width: 88px !important;
-  max-width: none !important;
-  flex: 1 1 88px !important;
-}
-.extruder-control-panel .col:has(> ._tool-slider-subheader) .v-slider__track-container {
-  width: 88px !important;
-  max-width: none !important;
-  left: 0 !important;
-}
-.miscellaneous-panel ._fan-slider-subheader > span:not(.v-icon):not(.font-weight-bold):first-child::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  transform: translateY(-50%);
-  background: var(--cr-on-paper);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1m3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1m3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .v-application .v-slider__track-container { height: 10px !important; }
 .v-application .v-slider__track-background { background-color: var(--cr-ink) !important; border-radius: 999px !important; }
@@ -622,7 +422,6 @@ img.nav-logo {
   background-color: var(--cr-yellow) !important;
   border: 3px solid var(--cr-ink) !important;
 }
-.v-application .v-slider__thumb::before { opacity: 0 !important; }
 .v-application .v-progress-linear { border-radius: 999px !important; overflow: hidden; }
 .v-application .v-progress-linear__determinate { background-color: #7a4bff !important; }
 .v-application .v-progress-linear__background { background-color: var(--cr-ink) !important; opacity: 1 !important; }
@@ -696,12 +495,11 @@ img.nav-logo {
 .v-application.theme--dark .consoleTable .consoleTableRow > .text--disabled,
 .v-application.theme--dark .miniconsole-panel .console-time.text--disabled { color: var(--cr-yellow) !important; }
 .consoleTable .console-message.error--text { color: #ffb4a8 !important; }
-/* Clickable commands in the console: Mainsail uses the link colour, which is ink here. */
+/* Clickable commands in the console: Mainsail uses the link color, which is ink here. */
 .v-application .consoleTable a { color: #8ecbff !important; }
 
 .v-application .v-tabs:not(.v-tabs--vertical) .v-tabs-bar { height: 40px !important; background: transparent !important; }
 .v-application .v-tabs--vertical .v-tabs-bar { height: 100% !important; background: var(--cr-paper) !important; }
-.settings-menu-dialog .settings-tabs-bar { height: 500px !important; max-height: calc(var(--app-height) - 111px); }
 /* Vuetify paints the body under a tab bar #1e1e1e (status panel while printing, settings). The paper shows instead. */
 .v-application .v-tabs-items { background: transparent !important; }
 .v-application .v-tab { color: var(--cr-ink) !important; font-weight: 700 !important; }
@@ -715,7 +513,6 @@ img.nav-logo {
   border-radius: 20px !important;
   box-shadow: 8px 8px 0 var(--cr-yellow) !important;
 }
-.v-application .v-menu__content .v-list { background: transparent !important; }
 /* Lists inside menus and dialogs (power menu, dashboard order in Settings): Vuetify's rows stay white on paper. */
 .v-application .v-menu__content .v-list-item:not(.v-list-item--disabled),
 .v-application .v-menu__content .v-list-item:not(.v-list-item--disabled) .v-list-item__title,
@@ -728,8 +525,8 @@ img.nav-logo {
 .v-application .v-card > .v-card__subtitle,
 .v-application .v-card > .v-card__text { color: var(--cr-on-paper) !important; }
 .v-application .v-treeview { color: var(--cr-on-paper) !important; }
-/* Tinted alerts (Klipper error card, update warnings) are coloured text on no fill in Vuetify.
-   Here: paper, ink text, and the alert's own colour on the frame. */
+/* Tinted alerts (Klipper error card, update warnings) are colored text on no fill in Vuetify.
+   Here: paper, ink text, and the alert's own color on the frame. */
 .v-application .v-alert.v-alert--text,
 .v-application .v-alert.v-alert--outlined {
   background: #fffdf8 !important;
@@ -744,7 +541,7 @@ img.nav-logo {
 .v-application .v-alert.v-alert--text .v-btn:not(.v-btn--has-bg),
 .v-application .v-alert.v-alert--outlined .v-btn:not(.v-btn--has-bg) { color: var(--cr-ink) !important; }
 .v-application .v-alert.v-alert--text .v-alert__border { opacity: 1 !important; }
-/* Outlined chips (update state on the Machine page): white fill, ink label, the chip's colour on the outline. */
+/* Outlined chips (update state on the Machine page): white fill, ink label, the chip's color on the outline. */
 .v-application .v-chip.v-chip--outlined { background: #fff !important; border-width: 2px !important; }
 .v-application .v-chip.v-chip--outlined .v-chip__content { color: var(--cr-ink) !important; }
 /* "up-to-date" is a switched-off chip, faded by Vuetify until it cannot be read. */
@@ -775,20 +572,7 @@ img.nav-logo {
 /* Phone width */
 @media (max-width: 599px) {
   .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 18px !important; }
-  .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input { font-size: 26px !important; }
   /* Search takes its own line; the four buttons go below it. */
   .gcode-files-panel .v-card__text > .row > .col-12.d-flex { flex-wrap: wrap; row-gap: 8px; }
   .gcode-files-panel .v-card__text > .row > .col-12.d-flex > .v-input { flex: 1 1 100% !important; max-width: none !important; }
-}
-
-/* ---------- your logo --------------------------------------------------- */
-/* --user-logo is set in user.css, by hand or on the Theme settings page. "none" shows nothing. */
-.v-application.theme--dark .v-navigation-drawer__image::after {
-  content: "";
-  position: absolute;
-  left: 28px;
-  right: 28px;
-  bottom: 68px;
-  height: var(--user-logo-height, 110px);
-  background: var(--user-logo, none) center bottom / contain no-repeat;
 }

@@ -190,6 +190,8 @@
     }
 
     async function save() {
+      // Another browser may have switched since this page was opened.
+      if (JSON.parse(await readText('settings.json')).id !== theme.id) throw new Error('Another theme is in use now. Reload this page. Nothing was saved.')
       if (logoFile) {
         const ext = logoFile.name.split('.').pop().toLowerCase()
         const name = 'user-logo.' + ext

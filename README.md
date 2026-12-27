@@ -8,7 +8,7 @@ Two themes for [Mainsail](https://github.com/mainsail-crew/mainsail), the Klippe
 
 They change how Mainsail looks, not what it does. Your printer config is never touched and Klipper is not restarted.
 
-Tested with Mainsail v2.19.0 in Chrome, at desktop and phone width, not yet on a physical printer. Other versions and browsers may show small faults. A recent browser is needed.
+Tested with Mainsail v2.19.0 in Chrome on simulated printers, not yet on a physical one. At phone width only the idle pages were checked. Other versions and browsers may show small faults. A recent browser is needed, and Mainsail's dark mode, which is its default.
 
 ## Install
 
@@ -38,17 +38,17 @@ A theme you already have is moved to `.theme-backup` in the config folder, not d
 
 **Update:** download the new version and run the install command again.
 
-**After a Mainsail update** the settings page may be gone, because the update replaces Mainsail's folder. Run the install command again. The theme itself is not affected.
+**After a Mainsail update** the Theme page may be gone, because the update replaces Mainsail's folder. Run the install command again. The theme itself is not affected.
 
 ### Without SSH
 
-In Mainsail, open Machine, show hidden files, and create a folder named `.theme` in the config folder. Upload everything from `shared` and from `themes/<name>` into it. You will not have the settings page, but you can edit `user.css` instead.
+In Mainsail, open Machine, show hidden files, and create a folder named `.theme` in the config folder. Upload everything from `shared` and from `themes/<name>` into it. You will not have the Theme page, but you can edit `user.css` instead.
 
 ## Make it yours
 
 Open **Theme** in Mainsail's side menu.
 
-![Theme settings](screenshots/settings.png)
+![Theme page](screenshots/settings.png)
 
 - **Themes:** switch between the installed themes and stock Mainsail.
 - **Colors:** pick them and press Save.
@@ -65,12 +65,12 @@ The page saves to `.theme/user.css`, which is loaded last and kept when you upda
 
 The name at the top left is `sidebar-logo.svg`. Replace that file to change it. An update or a switch puts the original back, and your version is then in `.theme-backup/<name>-previous`.
 
-The settings page has no login of its own. If your Moonraker requires a login, edit `user.css` by hand instead.
+The Theme page has no login of its own. If your Moonraker requires a login, edit `user.css` by hand instead.
 
 ## Make a new theme
 
 1. Copy a folder in `themes` and give it a new name.
-2. In `settings.json`, set `id` to the folder name, and `name` to what people should see. `about` is one line for the Theme page. `colors` lists the CSS variables the settings page offers.
+2. In `settings.json`, set `id` to the folder name, and `name` to what people should see. `about` is one line for the Theme page. `colors` lists the CSS variables the Theme page offers.
 3. Change `theme.css`. Keep Emergency Stop red and easy to read.
 4. If you like, add `preview.jpg`, a picture for the Theme page, 560 pixels wide.
 5. Run `python3 install.py <your folder name>`.
@@ -83,7 +83,7 @@ Check more than the idle dashboard: a running print, a paused print, the Start J
 | `layout.css`, `fixes.css` | Page structure, shared by the themes. No colors. |
 | `theme.css` | The look. |
 | `user.css` | Your settings. |
-| `settings.json` | What the settings page offers. |
+| `settings.json` | What the Theme page offers. |
 
 ## License
 
