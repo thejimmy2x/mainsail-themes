@@ -8,7 +8,7 @@ Three themes for [Mainsail](https://github.com/mainsail-crew/mainsail), the Klip
 
 They change how Mainsail looks, not what it does. Your printer config is never touched and Klipper is not restarted.
 
-Tested with Mainsail v2.19.0 in Chrome on simulated printers, not yet on a physical one. At phone width only the idle pages were checked. Other versions and browsers may show small faults. A recent browser is needed, and Mainsail's dark mode, which is its default.
+Tested with Mainsail v2.19.0 in Chrome on simulated printers, not yet on a physical one. The pages were compared with stock Mainsail at two window widths, 1400 and 390 pixels, and at 390 only while idle. Other versions and browsers may show small faults. A recent browser is needed, and Mainsail's dark mode, which is its default.
 
 ## Before you use one
 

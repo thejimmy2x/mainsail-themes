@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1-beta
+
+- Phone width: the printer name fits next to the stop button in all three themes, and Crayon's stop icon is whole again.
+- Phone width: search on the G-Code Files page has its own line in Neon District and Tacticool.
+- Tacticool: panel titles such as "36% Printing" are no longer cut on phones from 375 px wide. On narrower phones, and at tablet width around 768 px, long titles can still be cut.
+- All three themes: the X, Y and Z figures on the Toolhead panel are no longer cut. This happened on tablets and on some desktop widths, a full-HD monitor among them. Their size now follows the width of the panel.
+- Touch screens: the lock button of the extrusion slider can be tapped again.
+
 ## 0.2.0-beta
 
 - Tacticool.

@@ -2,7 +2,7 @@
   "id": "neon-district",
   "name": "Neon District",
   "about": "Black panels, yellow labels, cyan readouts.",
-  "version": "0.2.0-beta",
+  "version": "0.2.1-beta",
   "colors": [
     { "var": "--nd-yellow", "label": "Labels, icons and buttons", "default": "#fcee0a" },
     { "var": "--nd-cyan", "label": "Readouts", "default": "#6fdbff" },

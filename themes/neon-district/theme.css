@@ -546,12 +546,16 @@ html { scrollbar-color: var(--nd-edge) var(--nd-void); }
 /* "Position:" is a label (yellow); "absolute" and the [0.00] limits are values (cyan). */
 :where(.v-application.theme--dark) .toolhead-control-panel .v-subheader > span.text-no-wrap:last-of-type,
 :where(.v-application.theme--dark) .toolhead-control-panel .v-subheader > span:not(.v-icon):not(.text-no-wrap) { color: var(--nd-cyan) !important; }
+/* X, Y and Z: sized from the width of the panel, which changes at every layout step, so no figure is cut. */
+:where(.v-application.theme--dark) .toolhead-control-panel { container-type: inline-size; }
 :where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input {
-  font-size: 28px !important;
+  font-size: clamp(14px, calc(8cqw - 15px), 28px) !important;
   font-weight: 700;
   color: var(--nd-cyan) !important;
   text-shadow: none !important;
 }
+/* Small phones: Mainsail stacks the three fields, one per row. */
+@container (max-width: 340px) { :where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 18px !important; } }
 :where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input { color: var(--nd-cyan) !important; }
 :where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-text-field__suffix { color: var(--nd-cyan) !important; }
 
@@ -754,7 +758,9 @@ html { scrollbar-color: var(--nd-edge) var(--nd-void); }
   /* The stop button with its words covers the icons next to it: icon only on a phone, as in stock Mainsail. */
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button .d-none { display: none !important; }
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button.v-btn--icon { width: 48px !important; padding: 0 !important; }
-  :where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 18px !important; }
+  /* It stands next to the other icons, also as in stock Mainsail, so the printer name has room. */
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button { position: relative !important; left: auto !important; top: auto !important; transform: none !important; }
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: calc(100vw - 268px) !important; font-size: 14px; letter-spacing: 0.06em; }
 }
 
 /* ---------- 18. reduced motion ------------------------------------------ */

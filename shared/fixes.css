@@ -213,9 +213,15 @@
 :where(.v-application.theme--dark) .settings-menu-dialog .settings-tabs-bar { height: 500px !important; max-height: calc(var(--app-height, 100vh) - 111px); }
 .v-application:where(.theme--dark) .v-menu__content .v-list { background: transparent !important; }
 
+/* Touch screens: the upright slider lies over its own lock button. Lift the button clear of it. */
+:where(.v-application.theme--dark) .extruder-control-panel ._lock-button { position: relative; z-index: 2; left: -6px; width: 26px !important; }
+
 /* ---------- phone width ----------------------------------------------- */
 @media (max-width: 599px) {
   :where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input { font-size: 26px !important; }
+  /* G-Code Files: search takes its own line, the four buttons go below it. */
+  :where(.v-application.theme--dark) .gcode-files-panel .v-card__text > .row > .col-12.d-flex { flex-wrap: wrap; row-gap: 8px; }
+  :where(.v-application.theme--dark) .gcode-files-panel .v-card__text > .row > .col-12.d-flex > .v-input { flex: 1 1 100% !important; max-width: none !important; }
 }
 
 /* ---------- your logo --------------------------------------------------- */

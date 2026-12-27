@@ -641,6 +641,8 @@ html { scrollbar-color: var(--tc-edge) var(--tc-void); }
   /* The stop button with its words covers the icons next to it: icon only on a phone, as in stock Mainsail. */
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button .d-none { display: none !important; }
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button.v-btn--icon { width: 48px !important; padding: 0 !important; }
+  /* It stands next to the other icons, also as in stock Mainsail, so the printer name has room. */
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button { position: relative !important; left: auto !important; top: auto !important; transform: none !important; }
 }
 
 /* ---------- 18. HUD frames ---------------------------------------------- */
@@ -810,7 +812,11 @@ html { scrollbar-color: var(--tc-edge) var(--tc-void); }
 .v-application.theme--dark .v-card.panel .v-data-table tbody tr td.name span:not(.v-icon) { color: var(--tc-read) !important; }
 .v-application:where(.theme--dark) .v-label { font-weight: 500; font-size: 12px; letter-spacing: 0; text-transform: none; }
 :where(.v-application.theme--dark) .v-card.panel ._fan-slider-subheader > span:not(.font-weight-bold) { font-weight: 500; letter-spacing: 0; text-transform: none; }
-:where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 22px !important; }
+/* X, Y and Z: sized from the width of the panel, which changes at every layout step, so no figure is cut. */
+:where(.v-application.theme--dark) .toolhead-control-panel { container-type: inline-size; }
+:where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: clamp(14px, calc(7.8cqw - 15px), 22px) !important; }
+/* Small phones: Mainsail stacks the three fields, one per row. */
+@container (max-width: 340px) { :where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 16px !important; } }
 :where(.v-application.theme--dark) .toolhead-control-panel .v-btn .v-btn__content,
 :where(.v-application.theme--dark) .extruder-control-panel ._btn-group .v-btn .v-btn__content { font-size: 13px !important; font-weight: 500 !important; }
 :where(.v-application.theme--dark) .extruder-control-panel .v-text-field--outlined .v-input__slot { padding: 0 6px !important; }
@@ -827,7 +833,8 @@ html { scrollbar-color: var(--tc-edge) var(--tc-void); }
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: 88px !important; font-size: 14px; }
 }
 @media (max-width: 599px) {
-  :where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 16px !important; }
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: calc(100vw - 268px) !important; }
+  :where(.v-application.theme--dark) .v-card.panel .v-toolbar__title .subheading { font-size: 15px; }
 }
 
 /* ---------- 20. badges and error lines ----------------------------------- */
