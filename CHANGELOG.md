@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-beta (not released yet)
+## 0.1.0-beta
 
 - Crayon and Neon District.
 - Theme page: switch themes in the browser, colors, macro groups and logo.

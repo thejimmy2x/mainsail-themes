@@ -10,6 +10,12 @@ They change how Mainsail looks, not what it does. Your printer config is never t
 
 Tested with Mainsail v2.19.0 in Chrome on simulated printers, not yet on a physical one. At phone width only the idle pages were checked. Other versions and browsers may show small faults. A recent browser is needed, and Mainsail's dark mode, which is its default.
 
+## Before you use one
+
+Whatever theme you use, keep a way to stop your printer that doesn't depend on a web page.
+
+These are personal projects, made for fun. They are free and provided as is, with no warranty and no guarantee that they work on your setup. You use them at your own risk. JDP3D is not responsible for failed prints, damage or injury.
+
 ## Install
 
 You need SSH access to the machine that runs Klipper.
