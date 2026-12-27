@@ -18,6 +18,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PAGE = "theme-settings.html"
+LIBRARY = ".theme-library"  # every theme ready to use, for the Apply buttons on the Theme page
+STOCK = "stock"             # Mainsail without a theme, but with the link to the Theme page
 LINK = {
     "title": "Theme",
     "href": "/" + PAGE,
@@ -37,7 +39,7 @@ def installed_id(live):
         found = json.loads((live / "settings.json").read_text(encoding="utf-8")).get("id")
     except (OSError, ValueError, AttributeError):
         return None
-    return found if found in theme_ids() else None
+    return found if found in [*theme_ids(), STOCK] else None
 
 
 def remove(path):
@@ -66,7 +68,7 @@ def menu_links(live):
 def build(theme, out, saved, links):
     """Put the finished theme folder together in out."""
     remove(out)
-    shutil.copytree(HERE / "themes" / theme, out)
+    shutil.copytree(HERE / "themes" / theme, out, ignore=shutil.ignore_patterns("preview.jpg"))
     for f in (HERE / "shared").glob("*.css"):
         shutil.copy(f, out / f.name)
     for f in user_files(saved):
@@ -80,6 +82,27 @@ def build(theme, out, saved, links):
         (out / name).write_text(css, encoding="utf-8")
     if links:
         (out / "navi.json").write_text(json.dumps(links, indent=2) + "\n", encoding="utf-8")
+
+
+def build_library(library):
+    """Every theme plus stock, for the Theme page. The page adds the user's own files and menu links."""
+    new = library.with_name(library.name + "-new")
+    remove(new)
+    catalog = []
+    for theme in theme_ids():
+        build(theme, new / theme, new, [])
+        info = json.loads((new / theme / "settings.json").read_text(encoding="utf-8"))
+        catalog.append({"id": theme, "name": info.get("name", theme), "about": info.get("about", "")})
+        picture = HERE / "themes" / theme / "preview.jpg"
+        if picture.is_file():
+            shutil.copy(picture, new / f"{theme}.jpg")
+    stock = {"id": STOCK, "name": "Stock Mainsail", "about": "Mainsail as it ships, with no theme."}
+    (new / STOCK).mkdir()
+    (new / STOCK / "settings.json").write_text(json.dumps(stock, indent=2) + "\n", encoding="utf-8")
+    shutil.copy(HERE / "page/stock.jpg", new / f"{STOCK}.jpg")
+    (new / "catalog.json").write_text(json.dumps([*catalog, stock], indent=2) + "\n", encoding="utf-8")
+    remove(library)
+    new.rename(library)
 
 
 def set_aside(live, store):
@@ -114,6 +137,7 @@ def install(theme, config, web):
     new.rename(live)
     print(f"Installed {theme} in {live}")
     if has_web:
+        build_library(config / LIBRARY)
         try:
             shutil.copy(HERE / "page" / PAGE, web / PAGE)
             print(f"Settings page: open Theme in Mainsail's side menu (/{PAGE})")
@@ -129,6 +153,7 @@ def uninstall(config, web):
     if not installed_id(live):
         sys.exit("None of these themes is installed. Nothing was changed.")
     set_aside(live, store)
+    remove(config / LIBRARY)
     # The newest one set aside is what was in use just before.
     numbered = lambda p: int((p.name.split("-") + ["1"])[1])
     originals = sorted((p for p in store.glob("original*") if re.fullmatch(r"original(-\d+)?", p.name)), key=numbered)

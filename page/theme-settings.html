@@ -24,10 +24,17 @@
     button.action { min-height: 44px; padding: 0 20px; font: inherit; font-weight: 600; color: #10131a; background: #9ccbff; border: 0; border-radius: 6px; cursor: pointer; }
     button.plain { color: #f1f2f4; background: #3b4049; }
     button:disabled { opacity: .5; cursor: default; }
+    #themes .in-use button { color: #f1f2f4; background: #3b4049; opacity: 1; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; }
     :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
     #status { min-height: 1.5em; margin: 14px 0 0; font-weight: 600; }
     #status.bad { color: #ffb0a3; }
+    #themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 12px 0 0; padding: 0; list-style: none; }
+    #themes li { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid #3b4049; border-radius: 8px; }
+    #themes li.in-use { border-color: #9ccbff; }
+    #themes img { display: block; width: 100%; height: auto; border-radius: 4px; }
+    #themes h3 { margin: 0; font-size: 18px; }
+    #themes p { flex: 1; margin: 0; }
     #preview { display: block; max-width: 220px; max-height: 120px; margin: 0 0 12px; }
     #preview:not([src]) { display: none; }
   </style>
@@ -37,6 +44,11 @@
     <a href="/">Back to the dashboard</a>
     <h1 id="title">Theme settings</h1>
     <p class="quiet">Changes apply to every browser that opens this printer.</p>
+    <section id="switch" hidden>
+      <h2>Themes</h2>
+      <p class="quiet">Each theme keeps its own settings. Save your changes below before you switch.</p>
+      <ul id="themes"></ul>
+    </section>
     <form id="form" hidden>
       <section>
         <h2>Colors</h2>
@@ -65,6 +77,9 @@
   </main>
   <script>
     const THEME = '/server/files/config/.theme/'
+    const LIBRARY = '.theme-library'
+    const BACKUP = '.theme-backup'
+    const NEXT = BACKUP + '/next'   // the new theme, until it is complete
     const BLOCK = /\/\* settings:begin \*\/[\s\S]*?\/\* settings:end \*\//
     const HEX = /^#[0-9a-f]{6}$/i
     const GROUP_ID = /^[0-9a-z-]+$/i
@@ -234,9 +249,96 @@
       say('Press Save to remove the logo.')
     })
 
+    // Switching themes. The folders are copied and moved by Moonraker, in the same places install.py uses.
+    async function files(method, action, params) {
+      const response = await fetch('/server/files/' + action + '?' + new URLSearchParams(params), { method })
+      if (!response.ok) throw new Error('Moonraker refused a file step (' + action + ', ' + response.status + ').')
+      return response.json()
+    }
+
+    // The names in a config folder, or null when there is no such folder.
+    async function namesIn(folder) {
+      const slash = folder.lastIndexOf('/')
+      const { result } = await files('GET', 'directory', { path: 'config' + (slash < 0 ? '' : '/' + folder.slice(0, slash)) })
+      if (!result.dirs.some((d) => d.dirname === folder.slice(slash + 1))) return null
+      return (await files('GET', 'directory', { path: 'config/' + folder })).result.files.map((f) => f.filename)
+    }
+
+    const copy = (source, dest) => files('POST', 'copy', { source: 'config/' + source, dest: 'config/' + dest })
+    const move = (source, dest) => files('POST', 'move', { source: 'config/' + source, dest: 'config/' + dest })
+    const isUserFile = (name) => name.startsWith('user')
+
+    async function makeFolder(folder) {
+      if (!await namesIn(folder)) await files('POST', 'directory', { path: 'config/' + folder })
+    }
+
+    async function removeFolder(folder) {
+      if (await namesIn(folder)) await files('DELETE', 'directory', { path: 'config/' + folder, force: 'true' })
+    }
+
+    async function apply(id) {
+      // Another browser may have switched since this page was opened.
+      const current = JSON.parse(await readText('settings.json')).id
+      if (current === id) return
+      const live = await namesIn('.theme')
+      // Build the new one next to the live one, so a failure here changes nothing.
+      await makeFolder(BACKUP)
+      await removeFolder(NEXT)
+      await copy(LIBRARY + '/' + id, NEXT)
+      for (const name of (await namesIn(BACKUP + '/' + id) || []).filter(isUserFile)) await copy(BACKUP + '/' + id + '/' + name, NEXT + '/' + name)
+      if (live.includes('navi.json')) await copy('.theme/navi.json', NEXT + '/navi.json')
+      await makeFolder(BACKUP + '/' + current)
+      for (const name of live.filter(isUserFile)) await copy('.theme/' + name, BACKUP + '/' + current + '/' + name)
+      const previous = BACKUP + '/' + current + '-previous'
+      await removeFolder(previous)
+      await move('.theme', previous)
+      try {
+        await move(NEXT, '.theme')
+      } catch (err) {
+        await move(previous, '.theme')
+        throw err
+      }
+      // The themes use the same file names: refresh this browser's copies.
+      await Promise.all((await namesIn('.theme')).map((name) => fetch(THEME + name, { cache: 'reload' })))
+      if (id !== 'stock') {
+        const address = ((await readText('custom.css')).match(/url\("(user\.css[^"]*)"\)/) || [])[1]
+        if (address) await fetch(THEME + address, { cache: 'reload' })
+      }
+    }
+
+    async function drawThemes() {
+      const response = await fetch('/server/files/config/' + LIBRARY + '/catalog.json?t=' + Date.now(), { cache: 'no-store' })
+      if (!response.ok) return
+      const catalog = await response.json()
+      if (!catalog.some((t) => t.id === theme.id)) return
+      $('themes').replaceChildren(...catalog.map((t) => {
+        const inUse = t.id === theme.id
+        const image = make('img', { src: '/server/files/config/' + LIBRARY + '/' + t.id + '.jpg', alt: '' })
+        image.addEventListener('error', () => image.remove())
+        const button = make('button', { type: 'button', className: 'action', textContent: inUse ? 'In use' : 'Apply ' + t.name, disabled: inUse })
+        button.addEventListener('click', async () => {
+          const buttons = document.querySelectorAll('#themes button, #save')
+          const before = [...buttons].map((b) => b.disabled)
+          buttons.forEach((b) => { b.disabled = true })
+          say('Applying ' + t.name + '. Keep this page open.')
+          try {
+            await apply(t.id)
+            location.href = '/'
+          } catch (err) {
+            buttons.forEach((b, i) => { b.disabled = before[i] })
+            say((err.message || 'The theme was not applied.') + ' Press Apply to try again.', true)
+          }
+        })
+        return make('li', { className: inUse ? 'in-use' : '' }, image, make('h3', { textContent: t.name }), make('p', { className: 'quiet', textContent: t.about }), button)
+      }))
+      $('switch').hidden = false
+    }
+
     async function load() {
       try {
         theme = JSON.parse(await readText('settings.json'))
+        await drawThemes()
+        if (theme.id === 'stock') return
         groups = await readGroups()
         draw(await readText('user.css'))
         $('title').textContent = theme.name + ' settings'

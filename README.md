@@ -34,7 +34,9 @@ A theme you already have is moved to `.theme-backup` in the config folder, not d
 
 **Remove it:** `python3 install.py --uninstall` puts back what you had before.
 
-**Update or switch:** run the install command again. Each theme keeps its own settings.
+**Switch themes:** open **Theme** in Mainsail's side menu and press Apply on another theme, or on stock Mainsail. Each theme keeps its own settings. Running the install command with another name does the same.
+
+**Update:** download the new version and run the install command again.
 
 **After a Mainsail update** the settings page may be gone, because the update replaces Mainsail's folder. Run the install command again. The theme itself is not affected.
 
@@ -48,6 +50,7 @@ Open **Theme** in Mainsail's side menu.
 
 ![Theme settings](screenshots/settings.png)
 
+- **Themes:** switch between the installed themes and stock Mainsail.
 - **Colors:** pick them and press Save.
 - **Macro groups:** your own groups are listed by name. In Crayon each can have its own color. Half width puts two small groups side by side; drag them next to each other on the dashboard first.
 - **Logo:** upload your own, or have none. None is the default.
@@ -60,16 +63,17 @@ The page saves to `.theme/user.css`, which is loaded last and kept when you upda
 :root { --nd-pan: paused; }     /* Neon District */
 ```
 
-The name at the top left is `sidebar-logo.svg`. Replace that file to change it. An update puts the original back, and your version is then in `.theme-backup/<name>-previous`.
+The name at the top left is `sidebar-logo.svg`. Replace that file to change it. An update or a switch puts the original back, and your version is then in `.theme-backup/<name>-previous`.
 
 The settings page has no login of its own. If your Moonraker requires a login, edit `user.css` by hand instead.
 
 ## Make a new theme
 
 1. Copy a folder in `themes` and give it a new name.
-2. In `settings.json`, set `id` to the folder name, and `name` to what people should see. `colors` lists the CSS variables the settings page offers.
+2. In `settings.json`, set `id` to the folder name, and `name` to what people should see. `about` is one line for the Theme page. `colors` lists the CSS variables the settings page offers.
 3. Change `theme.css`. Keep Emergency Stop red and easy to read.
-4. Run `python3 install.py <your folder name>`.
+4. If you like, add `preview.jpg`, a picture for the Theme page, 560 pixels wide.
+5. Run `python3 install.py <your folder name>`.
 
 Check more than the idle dashboard: a running print, a paused print, the Start Job dialog, and the red error card after an Emergency Stop.
 
