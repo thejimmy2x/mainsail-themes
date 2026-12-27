@@ -1,0 +1,17 @@
+/* Your settings for Blueprint. This file is loaded last and is kept when you update the theme.
+   The Theme page rewrites only the part between the two "settings" lines. */
+
+/* settings:begin */
+:root {
+  --bp-sheet: #0f3b7a;
+  --bp-table: #08234d;
+  --bp-chalk: #f2f7fd;
+  --bp-yellow: #ffd54a;
+  --bp-warn: #ffab6b;
+  --bp-red: #cf2318;
+  --user-logo: none;
+  --user-logo-height: 110px;
+}
+/* settings:end */
+
+/* Your own CSS goes below this line. */

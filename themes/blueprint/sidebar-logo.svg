@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="48" viewBox="0 0 168 48" role="img" aria-label="Blueprint">
+<path d="M20 9V5M18.5 14L9 36M21.5 14L31 36" fill="none" stroke="#f2f7fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="20" cy="12" r="3.2" fill="#0f3b7a" stroke="#f2f7fd" stroke-width="1.8"/>
+<path d="M13.6 25.4Q20 29 26.4 25.4" fill="none" stroke="#f2f7fd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M31 36Q24 43.5 12 41" fill="none" stroke="#ffd54a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(47.0 27.0) translate(0.00 0) skewX(-15) scale(1.400) translate(0 -10)" fill="none" stroke="#f2f7fd" stroke-width="1.36" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="1"><path transform="translate(0.00 0)" d="M0 0V10H3.2Q5.6 10 5.6 7.3Q5.6 4.8 3.2 4.8H0M3 4.8Q5 4.8 5 2.4Q5 0 3 0H0"/><path transform="translate(8.50 0)" d="M0 0V10H4.8"/><path transform="translate(16.20 0)" d="M0 0V6.6Q0 10 3 10T6 6.6V0"/><path transform="translate(25.10 0)" d="M5 0H0V10H5M0 4.8H4"/><path transform="translate(33.00 0)" d="M0 10V0H3Q5.4 0 5.4 2.7T3 5.4H0"/><path transform="translate(41.30 0)" d="M0 10V0H3Q5.4 0 5.4 2.6T3 5.2H0M3 5.2L5.6 10"/><path transform="translate(49.80 0)" d="M0 0V10"/><path transform="translate(52.70 0)" d="M0 10V0L6 10V0"/><path transform="translate(61.60 0)" d="M0 0H6M3 0V10"/></g>
+<path d="M47 32V40M141.6 32V40" fill="none" stroke="#8db6e6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M47 36H141.6" fill="none" stroke="#8db6e6" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M47.0 36.0 L53.9 37.4 L53.9 34.6Z" fill="#8db6e6"/>
+<path d="M141.6 36.0 L134.8 34.6 L134.8 37.4Z" fill="#8db6e6"/>
+</svg>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0-beta
+
+- Blueprint: chalk lines on blue drafting paper, dimension arrows, one yellow pencil. Compared with stock Mainsail on recorded printer data at 1440 and 390 pixels: idle, printing, paused, shutdown and the settings window.
+
 ## 0.2.2-beta
 
 - Below 960 px the stop button is an icon next to the other icons in all three themes, as in stock Mainsail. In Neon District and Tacticool it no longer covers the printer name, and the name has more room.

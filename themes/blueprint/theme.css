@@ -1,0 +1,630 @@
+/* ======================================================================
+   BLUEPRINT: Mainsail theme. A drafting table at night: chalk lines on
+   blue paper. Every panel is a drawing sheet with crossed corner lines, a
+   title cell in the top corner, and the units where they are certain.
+   Dark mode setting only (Mainsail's default).
+   Colors you may want to change live in user.css, which is loaded last.
+
+   Color contract:
+     chalk    lines, headings, values, button outlines
+     quiet    labels, times, axis type
+     line     thin lines that carry no text
+     yellow   the pencil: the one active thing (open page, chosen toggle,
+              open tab, focused field, print progress). Nothing else.
+     warn     orange and always dashed: unhomed axes, warning macros
+     red      Emergency Stop and "error" buttons, white type
+   ====================================================================== */
+
+@font-face { font-family: "BP Letter"; font-weight: 500; src: url("barlow-500.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "BP Letter"; font-weight: 600; src: url("barlow-600.woff2") format("woff2"); font-display: swap; }
+
+/* ---------- 1. tokens -------------------------------------------------- */
+:root {
+  /* user.css overrides these six. */
+  --bp-sheet: #0f3b7a;
+  --bp-table: #08234d;
+  --bp-chalk: #f2f7fd;
+  --bp-yellow: #ffd54a;
+  --bp-warn: #ffab6b;
+  --bp-red: #cf2318;
+
+  --bp-well: #0a2c5e;                /* fields, chart, console */
+  --bp-quiet: #c3d9f2;
+  --bp-line: #8db6e6;
+  --bp-blue: #a9d4ff;                /* links, commands you sent */
+  --bp-ink: #08234d;                 /* type on chalk or yellow */
+  --bp-on-red: #ffffff;
+  --bp-red-press: #a51a11;
+  --bp-error-text: #ffb3a6;
+
+  /* Literals for browsers without color-mix(); derived below. */
+  --bp-rule: rgb(141 182 230 / 0.45);
+  --bp-grid: rgb(141 182 230 / 0.09);
+  --bp-grid-2: rgb(141 182 230 / 0.2);
+  --bp-hatch: rgb(242 247 253 / 0.3);
+  --bp-wash: rgb(242 247 253 / 0.09);
+  --bp-pencil: rgb(255 213 74 / 0.13);
+
+  /* The bundled DIN-like face letters the drawing. Figures use the plain system face. */
+  --bp-letter: "BP Letter", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --bp-plain: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --bp-mono: Consolas, ui-monospace, Menlo, "Roboto Mono", monospace;
+  --bp-slope: oblique 14deg;
+
+  --bp-margin: 6px;                  /* paper outside the border line */
+  --bp-arrow-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M0 0H1.2V9H0Z M1 4.5L12 2V7Z'/%3E%3C/svg%3E");
+  --bp-arrow-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M12 0H10.8V9H12Z M11 4.5L0 2V7Z'/%3E%3C/svg%3E");
+  /* A dimension line: arrowheads against two end ticks. Used as a mask, so it takes any color. */
+  --bp-dimension: var(--bp-arrow-l) left center / 12px 9px no-repeat, var(--bp-arrow-r) right center / 12px 9px no-repeat,
+    linear-gradient(#000, #000) center / calc(100% - 12px) 1px no-repeat;
+  /* Four hand-drawn strokes for the border of a sheet: never quite straight, pressed harder at the ends. */
+  --bp-stroke-t: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 5' preserveAspectRatio='none'%3E%3Cpath d='M0 1.91L50 1.93L100 2.19L150 1.44L200 1.07L250 1.74L300 1.83L350 2L400 2.39L400 4.25L350 3.46L300 3.23L250 3.15L200 2.4L150 2.61L100 3.39L50 3.45L0 4.02Z'/%3E%3C/svg%3E");
+  --bp-stroke-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 5' preserveAspectRatio='none'%3E%3Cpath d='M0 1.92L50 2.36L100 1.65L150 1.47L200 1.68L250 1.29L300 1.71L350 2.4L400 1.88L400 3.82L350 4.06L300 3.2L250 2.57L200 2.8L150 2.61L100 3.01L50 4.07L0 4.03Z'/%3E%3C/svg%3E");
+  --bp-stroke-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 400' preserveAspectRatio='none'%3E%3Cpath d='M0.89 0L1.31 50L1.57 100L1.56 150L2.44 200L2.66 250L1.88 300L1.66 350L1.13 400L3.28 400L3.28 350L3.11 300L3.78 250L3.68 200L2.95 150L3.04 100L2.85 50L2.75 0Z'/%3E%3C/svg%3E");
+  --bp-stroke-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 400' preserveAspectRatio='none'%3E%3Cpath d='M1.4 0L1.42 50L1.54 100L1.15 150L1.79 200L2.58 250L2.21 300L2.05 350L1.65 400L3.74 400L3.54 350L3.41 300L3.78 250L3.14 200L2.55 150L2.91 100L2.86 50L3.27 0Z'/%3E%3C/svg%3E");
+  --bp-hatching: repeating-linear-gradient(135deg, var(--bp-hatch) 0 1.2px, transparent 1.2px 6px);
+
+  /* Shared layout.css hooks */
+  --sl-slider-label: 128px;
+  --sl-slider-max: 240px;
+  --sl-mono: var(--bp-plain);
+  --sl-text: var(--bp-quiet);
+  --sl-text-dim: var(--bp-quiet);
+  --sl-text-faint: var(--bp-quiet);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --bp-well: color-mix(in srgb, var(--bp-sheet) 55%, var(--bp-table) 45%);
+    --bp-ink: var(--bp-table);
+    --bp-quiet: color-mix(in srgb, var(--bp-chalk) 79%, var(--bp-sheet));
+    --bp-line: color-mix(in srgb, var(--bp-chalk) 56%, var(--bp-sheet));
+    --bp-rule: color-mix(in srgb, var(--bp-line) 45%, transparent);
+    --bp-grid: color-mix(in srgb, var(--bp-line) 9%, transparent);
+    --bp-grid-2: color-mix(in srgb, var(--bp-line) 20%, transparent);
+    --bp-hatch: color-mix(in srgb, var(--bp-chalk) 30%, transparent);
+    --bp-wash: color-mix(in srgb, var(--bp-chalk) 9%, transparent);
+    --bp-pencil: color-mix(in srgb, var(--bp-yellow) 13%, transparent);
+    --bp-red-press: color-mix(in srgb, var(--bp-red) 80%, #000);
+  }
+}
+
+.v-application.theme--dark {
+  --v-primary-base: var(--bp-blue);
+  --v-secondary-base: var(--bp-quiet);
+  --v-accent-base: var(--bp-blue);
+  --v-success-base: var(--bp-chalk);
+  --v-warning-base: var(--bp-warn);
+  --v-error-base: var(--bp-red);
+  --v-info-base: var(--bp-blue);
+  --v-anchor-base: var(--bp-blue);
+  color: var(--bp-chalk) !important;
+  background: transparent !important;
+  font-family: var(--bp-plain) !important;
+  font-size: 14px;
+  isolation: isolate;
+  caret-color: var(--bp-yellow);
+}
+
+/* ---------- 2. the table ------------------------------------------------ */
+html, body { background: var(--bp-table) !important; }
+html { scrollbar-color: var(--bp-line) var(--bp-table); }
+::-webkit-scrollbar { width: 10px; height: 10px; background: var(--bp-table); }
+::-webkit-scrollbar-thumb { background: var(--bp-line); border: 3px solid var(--bp-table); }
+.v-application.theme--dark .v-main,
+.v-application.theme--dark .v-main__wrap,
+.v-application.theme--dark #content { background: transparent !important; }
+/* Grid paper and a drawing under the sheets. Fixed and still. */
+.v-application.theme--dark::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("main-bg.svg") right -120px bottom -60px / 1000px auto no-repeat,
+    linear-gradient(var(--bp-grid-2) 1px, transparent 1px) 0 47px / 50px 50px,
+    linear-gradient(90deg, var(--bp-grid-2) 1px, transparent 1px) 19px 0 / 50px 50px,
+    linear-gradient(var(--bp-grid) 1px, transparent 1px) 0 47px / 10px 10px,
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px) 19px 0 / 10px 10px,
+    radial-gradient(120% 90% at 62% 8%, rgb(255 255 255 / 0.06), transparent 60%),
+    var(--bp-table);
+}
+
+/* ---------- 3. lettering ------------------------------------------------ */
+.v-application.theme--dark :is(.text-caption, .text-body-1, .text-body-2, .text-subtitle-1, .text-subtitle-2, .subtitle-2, .text-h5, .text-h6, .text-button) { font-family: inherit !important; }
+.v-application.theme--dark :is(.v-toolbar__title, .v-toolbar__title .subheading, .v-btn, .v-tab, .v-navigation-drawer .v-list-item__title, .v-data-table th, .v-label, .v-subheader, .settings-row-title, .headline) {
+  font-family: var(--bp-letter) !important;
+}
+.v-application.theme--dark :is(.v-input input, .v-select__selection, .v-data-table td, .v-text-field__suffix) {
+  font-family: var(--bp-plain) !important;
+  font-variant-numeric: tabular-nums;
+}
+.v-application.theme--dark .v-label { color: var(--bp-quiet) !important; }
+
+/* ---------- 4. top bar: the straightedge -------------------------------- */
+.v-application.theme--dark .v-app-bar.topbar {
+  box-shadow: none !important;
+  /* A scale runs along the lower edge: a tick every 10px, a long one every 50. */
+  background:
+    linear-gradient(var(--bp-chalk), var(--bp-chalk)) left bottom / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 19px, var(--bp-line) 19px 20px, transparent 20px 50px) left bottom / 100% 11px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, var(--bp-line) 9px 10px) left bottom / 100% 6px no-repeat,
+    var(--bp-table) !important;
+}
+.v-application.theme--dark .v-app-bar.topbar .v-toolbar__title {
+  color: var(--bp-chalk) !important;
+  font-size: 18px;
+  font-style: var(--bp-slope);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-right: 6px !important;   /* the slope of the last letter */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-application.theme--dark img.nav-logo {
+  height: 44px !important;
+  width: 154px !important;
+  max-width: none !important;
+  flex: 0 0 154px !important;
+  object-fit: contain;
+  object-position: left center;
+}
+.v-application.theme--dark .v-app-bar.topbar .v-btn--icon .v-icon { color: var(--bp-chalk) !important; }
+.v-application.theme--dark .v-app-bar.topbar .v-btn--icon:not(.emergency-button),
+.v-application.theme--dark .v-app-bar.topbar .v-btn--icon:not(.emergency-button) .v-btn__content { overflow: visible; }
+.v-application.theme--dark .v-app-bar.topbar .v-btn:not(.v-btn--icon):not(.emergency-button) {
+  height: 32px !important;
+  background: var(--bp-table) !important;
+  color: var(--bp-chalk) !important;
+  box-shadow: inset 0 0 0 1.5px var(--bp-chalk) !important;
+}
+/* Emergency Stop: solid red, white type and a white line inside the edge, in every state. */
+.v-application.theme--dark .v-app-bar.topbar .v-btn.emergency-button {
+  height: 36px !important;
+  margin: 0 10px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: var(--bp-red) !important;
+  color: var(--bp-on-red) !important;
+  box-shadow: inset 0 0 0 2px var(--bp-red), inset 0 0 0 3.5px var(--bp-on-red) !important;
+}
+.v-application.theme--dark .v-app-bar.topbar .v-btn.emergency-button :is(.v-btn__content, .v-icon) { color: var(--bp-on-red) !important; }
+.v-application.theme--dark .v-app-bar.topbar .v-btn.emergency-button .v-btn__content { font-size: 15px; font-weight: 700; }
+.v-application.theme--dark .v-app-bar.topbar .v-btn.emergency-button.v-btn--icon { width: 46px !important; padding: 0 !important; margin: 0 4px !important; }
+.v-application.theme--dark .v-app-bar.topbar .v-btn.emergency-button:active { background: var(--bp-red-press) !important; }
+
+/* In the middle, as in the other themes here. Below 960 px Mainsail shows only its icon, next to the others. */
+@media (min-width: 960px) {
+  .v-application.theme--dark .v-app-bar.topbar .v-btn.emergency-button { position: absolute !important; left: 50% !important; top: 50% !important; z-index: 4; margin: 0 !important; transform: translate(-50%, calc(-50% - 3px)) !important; }
+  .v-application.theme--dark .v-app-bar.topbar .v-toolbar__title { max-width: calc(50vw - 300px); }
+}
+
+/* ---------- 5. left menu: the drawing index ------------------------------ */
+.v-application.theme--dark .v-navigation-drawer {
+  background: var(--bp-table) !important;
+  border-right: 2px solid var(--bp-chalk) !important;
+}
+.v-application.theme--dark .v-navigation-drawer > .v-navigation-drawer__border { display: none; }
+.v-application.theme--dark .v-navigation-drawer .v-list { background: transparent !important; padding-top: 8px !important; }
+.v-application.theme--dark #nav-header { background: transparent !important; border-bottom: 1px solid var(--bp-line); }
+.v-application.theme--dark .v-navigation-drawer .v-list-item {
+  position: relative;
+  min-height: 44px;
+  margin: 0 10px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--bp-rule) !important;
+  background: transparent !important;
+}
+.v-application.theme--dark .v-navigation-drawer .v-list-item__title {
+  color: var(--bp-chalk) !important;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v-application.theme--dark .v-navigation-drawer .v-list-item .v-icon { color: var(--bp-line) !important; }
+.v-application.theme--dark .v-navigation-drawer__image .v-image__image { background-size: 260px auto !important; background-position: center bottom !important; }
+/* The open page is boxed in yellow pencil, the lines run past the corners. */
+.v-application.theme--dark .v-navigation-drawer .v-list-item--active.active-nav-item {
+  --y: linear-gradient(var(--bp-yellow), var(--bp-yellow));
+  background:
+    var(--y) 0 5px / 100% 2px no-repeat, var(--y) 0 calc(100% - 5px) / 100% 2px no-repeat,
+    var(--y) 5px 0 / 2px 100% no-repeat, var(--y) calc(100% - 5px) 0 / 2px 100% no-repeat,
+    linear-gradient(var(--bp-pencil), var(--bp-pencil)) center / calc(100% - 10px) calc(100% - 10px) no-repeat !important;
+  border-bottom-color: transparent !important;
+}
+.v-application.theme--dark .v-navigation-drawer .v-list-item--active.active-nav-item :is(.v-list-item__title, .v-list-item__icon) { opacity: 1 !important; }
+.v-application.theme--dark .v-navigation-drawer .v-list-item--active.active-nav-item :is(.v-list-item__title, .v-icon) { color: var(--bp-yellow) !important; }
+.v-application.theme--dark .v-navigation-drawer .v-navigation-drawer__append .v-list-item { border-bottom: 0 !important; }
+.v-application.theme--dark .v-navigation-drawer--mini-variant { width: 68px !important; }
+.v-application.theme--dark .v-navigation-drawer--mini-variant ~ .v-main { padding-left: 68px !important; }
+
+/* ---------- 6. panels: drawing sheets ----------------------------------- */
+.v-application.theme--dark .v-sheet.v-card {
+  background-color: var(--bp-sheet) !important;
+  color: var(--bp-chalk) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.v-application.theme--dark .v-card.panel {
+  position: relative;
+  overflow: hidden;
+  border: 0 !important;
+  padding: var(--bp-margin) !important;
+  background:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px) 5px 5px / 10px 10px,
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px) 5px 5px / 10px 10px,
+    var(--bp-sheet) !important;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.35) !important;
+}
+/* The border: four strokes that cross at the corners. It lies in the margin, above nothing that is read. */
+.v-application.theme--dark .v-card.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--bp-chalk);
+  --m: var(--bp-stroke-t) 0 2px / 100% 5px no-repeat, var(--bp-stroke-b) 0 calc(100% - 2px) / 100% 5px no-repeat,
+    var(--bp-stroke-l) 2px 0 / 5px 100% no-repeat, var(--bp-stroke-r) calc(100% - 2px) 0 / 5px 100% no-repeat;
+  -webkit-mask: var(--m);
+  mask: var(--m);
+}
+/* Title block, bottom right: the units, on the panels where one unit holds. */
+.v-application.theme--dark .v-card.panel:is(.toolhead-control-panel, .extruder-control-panel, .machine-settings-panel, .temperature-panel) { padding-bottom: calc(var(--bp-margin) + 22px) !important; }
+.v-application.theme--dark .v-card.panel:is(.toolhead-control-panel, .extruder-control-panel, .machine-settings-panel, .temperature-panel)::after {
+  content: "UNITS mm";
+  position: absolute;
+  right: var(--bp-margin);
+  bottom: var(--bp-margin);
+  box-sizing: border-box;
+  height: 19px;
+  padding: 0 12px;
+  border: solid var(--bp-line);
+  border-width: 1px 0 0 1px;
+  color: var(--bp-quiet);
+  font: 500 12px/18px var(--bp-letter);
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+.v-application.theme--dark .v-card.panel.temperature-panel::after { content: "UNITS \00b0 C"; }
+/* A folded panel is only its title. */
+.v-application.theme--dark .v-card.panel:has(> div:last-child[style*="display: none"]) { padding-bottom: var(--bp-margin) !important; }
+.v-application.theme--dark .v-card.panel:has(> div:last-child[style*="display: none"])::after { display: none; }
+
+.v-application.theme--dark .v-card.panel .v-toolbar.v-sheet {
+  background: transparent !important;
+  color: var(--bp-chalk) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.v-application.theme--dark .v-card.panel > .panel-toolbar,
+.v-application.theme--dark .v-card.panel > .panel-toolbar > .v-toolbar__content { height: 42px !important; }
+.v-application.theme--dark .v-card.panel > .panel-toolbar { flex: 0 0 42px !important; }
+.v-application.theme--dark .v-card.panel > .panel-toolbar > .v-toolbar__content { padding: 0 4px 0 0 !important; }
+/* Title cell in the top left corner: a section mark around the icon, then sloped capitals. */
+.v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0 16px 0 8px !important;
+  border: solid var(--bp-chalk);
+  border-width: 0 1.5px 1.5px 0;
+  background: var(--bp-wash);
+  overflow: hidden;
+}
+.v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title .subheading {
+  color: var(--bp-chalk) !important;
+  font-size: 17px !important;
+  font-weight: 600;
+  font-style: var(--bp-slope);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 3px;
+}
+.v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title .v-icon {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin-right: 12px !important;
+  border: 1.5px solid var(--bp-chalk);
+  border-radius: 50%;
+  color: var(--bp-chalk) !important;
+  font-size: 17px !important;
+}
+.v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title .v-icon svg { width: 17px; height: 17px; }
+/* The free part of the bar is measured with a dimension line. */
+.v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__content > .spacer {
+  align-self: center;
+  height: 9px;
+  margin: 0 10px 0 14px;
+  background: var(--bp-line);
+  -webkit-mask: var(--bp-dimension);
+  mask: var(--bp-dimension);
+}
+.v-application.theme--dark .v-card.panel > .panel-toolbar + div { padding-top: 6px; }
+
+/* In the panels with few dividers they are dimension lines, elsewhere thin rules. */
+.v-application.theme--dark .v-divider { border-color: var(--bp-rule) !important; }
+.v-application.theme--dark .v-card.panel:is(.toolhead-control-panel, .extruder-control-panel, .temperature-panel) hr.v-divider:not(.v-divider--vertical) {
+  height: 9px !important;
+  max-height: 9px !important;
+  margin: 2px 12px !important;
+  border: 0 !important;
+  background: var(--bp-line);
+  -webkit-mask: var(--bp-dimension);
+  mask: var(--bp-dimension);
+}
+.v-application.theme--dark .v-card.panel .v-list,
+.v-application.theme--dark .v-card.panel .v-tabs-items,
+.v-application.theme--dark .v-card.panel .v-card__text,
+.v-application.theme--dark .v-card.panel .v-card__actions { background: transparent !important; }
+
+/* Narrow panels, on phones and also at some tablet widths: room for the title and for all four status tabs. */
+.v-application.theme--dark #content .v-card.panel { container-type: inline-size; }
+@container (max-width: 460px) {
+  /* Slider, buttons and figure on one line. */
+  .v-application.theme--dark .miscellaneous-panel > * { --sl-slider-label: 88px; }
+  .v-application.theme--dark .miscellaneous-panel > header + div { padding-left: 2px !important; padding-right: 2px !important; }
+  .v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title { flex-shrink: 0; max-width: 72%; padding: 0 8px 0 5px !important; }
+  .v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title .subheading { font-size: 15px !important; letter-spacing: 0.04em; }
+  .v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title .v-icon { margin-right: 7px !important; }
+  .v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__content > .spacer { margin: 0 4px 0 6px; min-width: 0; }
+  .v-application.theme--dark .status-panel .v-tab { flex: 1 1 0 !important; min-width: 0 !important; margin-left: 0 !important; padding: 0 6px; }
+}
+@container (max-width: 300px) {
+  .v-application.theme--dark .status-panel .v-tabs-items .row.text-center > .col-3 { padding-left: 0 !important; padding-right: 0 !important; letter-spacing: -0.02em; }
+  .v-application.theme--dark .status-panel .v-tabs-items .row.text-center > .col-3 strong { font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+  .v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title { max-width: 80%; }
+  .v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title .subheading { font-size: 13px !important; letter-spacing: 0.01em; }
+  .v-application.theme--dark .v-card.panel > .panel-toolbar .v-toolbar__title .v-icon { flex-basis: 24px; width: 24px; height: 24px; margin-right: 5px !important; }
+}
+
+/* ---------- 7. text and icons on the sheets ----------------------------- */
+.v-application.theme--dark .v-card.panel :is(.v-card__text, .v-subheader, .v-label, .text--primary, .text--secondary, .text--disabled, .v-list-item__subtitle):not(.console-message, .console-time) { color: var(--bp-quiet) !important; }
+.v-application.theme--dark .v-card.panel .v-list-item__title { color: var(--bp-chalk) !important; }
+.v-application.theme--dark .v-card.panel :is(.v-subheader, .v-input, .text-caption, ._light-subheader, ._fan-slider-subheader) > .v-icon,
+.v-application.theme--dark .v-card.panel .v-toolbar .v-icon,
+.v-application.theme--dark .v-card.panel .v-input .v-icon { color: var(--bp-quiet) !important; opacity: 1 !important; }
+.v-application.theme--dark .v-card.panel .v-btn .v-icon { color: inherit !important; }
+.v-application.theme--dark .v-card.panel .v-subheader { letter-spacing: 0.03em; }
+/* Readouts */
+.v-application.theme--dark .v-card.panel :is(.v-subheader, ._fan-slider-subheader) > span.font-weight-bold,
+.v-application.theme--dark .toolhead-control-panel .v-label.v-label--is-disabled,
+.v-application.theme--dark .extruder-control-panel .text-caption.text--disabled,
+.v-application.theme--dark .toolhead-control-panel .v-subheader > span:not(.v-icon):not(.text-no-wrap) { color: var(--bp-chalk) !important; }
+
+/* While printing these are the figures you look for, so they are larger than their labels. Sized from the panel, so none is cut. */
+.v-application.theme--dark .status-panel .v-tabs-items .row.text-center > .col-3 { color: var(--bp-chalk); font-size: clamp(11.5px, 4cqw, 19px); font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.v-application.theme--dark .status-panel .v-tabs-items .row.text-center > .col-3 .text-center { color: inherit !important; }
+.v-application.theme--dark .status-panel .v-tabs-items .row.text-center > .col-3 strong { color: var(--bp-quiet); font-family: var(--bp-letter); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Messages: a revision note. Warnings orange and dashed, errors red and solid, each on the sheet color. */
+.v-application.theme--dark .v-alert { border: 2px dashed var(--bp-warn) !important; border-radius: 0 !important; background: var(--bp-sheet) !important; }
+.v-application.theme--dark .v-alert .v-alert__border { display: none; }
+.v-application.theme--dark .v-alert::before { opacity: 0 !important; }
+.v-application.theme--dark .v-alert.error--text,
+.v-application.theme--dark .v-alert.error { border: 3px solid var(--bp-red) !important; color: var(--bp-error-text) !important; }
+.v-application.theme--dark .v-alert .v-alert__content { color: inherit; }
+.v-application.theme--dark .v-alert .v-alert__content pre { color: var(--bp-chalk); font-family: var(--bp-mono) !important; }
+.v-application.theme--dark .v-alert .font-weight-medium { font-family: var(--bp-letter); font-size: 17px; letter-spacing: 0.04em; }
+
+/* ---------- 8. buttons: drawn parts ------------------------------------- */
+.v-application.theme--dark .v-btn { letter-spacing: 0.06em !important; font-weight: 500; text-transform: uppercase; min-width: 0 !important; transition: none !important; }
+.v-application.theme--dark .v-btn:where(:not(.v-btn--icon, .v-btn--round, .v-btn--fab, .emergency-button)) { border-radius: 2px !important; }
+.v-application.theme--dark .v-card.panel .v-btn.v-size--default { height: 34px !important; padding: 0 12px !important; font-size: 14px !important; }
+/* Outline only. --o is the line, so each kind of button sets one color. */
+.v-application.theme--dark :is(#content, .v-dialog, .v-menu__content) .v-btn:is(.v-btn--has-bg, .v-btn--outlined):not(.error, .warning, .v-btn--active) {
+  --o: var(--bp-chalk);
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--bp-chalk) !important;
+  box-shadow: inset 0 0 0 1.5px var(--o) !important;
+}
+/* Macros carry center marks, like a drawn part. */
+.v-application.theme--dark #content [class*="macrogroup_"] .v-btn:is(.v-btn--has-bg, .v-btn--outlined):where(:not(.error, .warning)) {
+  background:
+    linear-gradient(var(--bp-line), var(--bp-line)) left center / 5px 1px no-repeat,
+    linear-gradient(var(--bp-line), var(--bp-line)) right center / 5px 1px no-repeat !important;
+}
+.v-application.theme--dark .v-card.panel[class*="macrogroup_"] .v-btn:where(.v-size--default, .v-size--small) { height: auto !important; min-height: 40px !important; padding: 4px 11px !important; }
+.v-application.theme--dark .v-card.panel[class*="macrogroup_"] .v-btn.macroWithParameters { padding: 4px 8px !important; }
+.v-application.theme--dark .v-card.panel[class*="macrogroup_"] .v-btn .v-btn__content {
+  /* Macro names wrap, they are never cut. */
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  text-align: center;
+  line-height: 1.2 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.04em;
+}
+/* Mouse over: section lines, as if cut. Pressed: filled in. */
+@media (hover: hover) {
+  .v-application.theme--dark :is(#content, .v-dialog, .v-menu__content, .v-app-bar.topbar) .v-btn:is(.v-btn--has-bg, .v-btn--outlined):not(.error, .warning, .v-btn--active, .v-btn--disabled, .emergency-button, .v-btn--icon):hover { background: var(--bp-hatching) !important; }
+  .v-application.theme--dark .v-btn--icon:not(.emergency-button):hover { background: var(--bp-wash) !important; }
+  .v-application.theme--dark .v-app-bar.topbar .v-btn.emergency-button:hover { background: var(--bp-red-press) !important; }
+}
+.v-application.theme--dark :is(#content, .v-dialog, .v-menu__content, .v-app-bar.topbar) .v-btn:is(.v-btn--has-bg, .v-btn--outlined):not(.error, .warning, .v-btn--disabled, .emergency-button, .v-btn--icon):active {
+  background: var(--bp-chalk) !important;
+  color: var(--bp-ink) !important;
+}
+/* Warning: orange and dashed, the line a drawing uses for what is not settled. */
+.v-application.theme--dark .v-btn:is(.v-btn--has-bg, .v-btn--outlined).warning {
+  border: 1.5px dashed var(--bp-warn) !important;
+  background: transparent !important;
+  color: var(--bp-warn) !important;
+  box-shadow: none !important;
+}
+.v-application.theme--dark .v-btn:is(.v-btn--has-bg, .v-btn--outlined).warning:active { background: var(--bp-warn) !important; color: var(--bp-ink) !important; }
+@media (hover: hover) {
+  .v-application.theme--dark .v-btn:is(.v-btn--has-bg, .v-btn--outlined).warning:not(:active):hover { background: repeating-linear-gradient(135deg, rgb(255 171 107 / 0.35) 0 1.2px, transparent 1.2px 6px) !important; }
+  .v-application.theme--dark :is(.v-card.panel, .v-dialog) .v-btn.v-btn--has-bg.error:hover { background: var(--bp-red-press) !important; }
+}
+/* Mainsail fades X, Y and Z to 80 %, which costs contrast here. */
+.v-application.theme--dark .v-btn.btnHomeAxis:not(.v-btn--disabled) { opacity: 1 !important; }
+.v-application.theme--dark .v-btn.btnHomeAxis .v-btn__content { position: relative; top: -2px; }
+/* Error: red pencil, filled. */
+.v-application.theme--dark :is(.v-card.panel, .v-dialog) .v-btn.v-btn--has-bg.error { border: 0 !important; background: var(--bp-red) !important; color: var(--bp-on-red) !important; box-shadow: none !important; }
+.v-application.theme--dark :is(.v-card.panel, .v-dialog) .v-btn.v-btn--has-bg.error:active { background: var(--bp-red-press) !important; }
+.v-application.theme--dark .v-btn.error--text { color: var(--bp-error-text) !important; }
+/* Mainsail puts a near-black plate behind button groups. */
+.v-application.theme--dark :is(.v-btn-toggle, .v-item-group.v-btn-toggle) { background: var(--bp-well) !important; border-radius: 2px; }
+/* The chosen toggle: yellow pencil. */
+.v-application.theme--dark :is(.v-btn-toggle, ._btn-group, .extruder-control-panel .v-item-group) > .v-btn.v-btn--active {
+  background: var(--bp-yellow) !important;
+  color: var(--bp-ink) !important;
+  box-shadow: none !important;
+}
+.v-application.theme--dark .v-btn.v-btn--disabled.v-btn--has-bg { opacity: 0.5; }
+/* Toolhead: figures, not lettering. */
+.v-application.theme--dark :is(.toolhead-control-panel, .extruder-control-panel) ._btn-group .v-btn { letter-spacing: 0 !important; text-transform: none !important; }
+.v-application.theme--dark :is(.toolhead-control-panel, .extruder-control-panel) ._btn-group .v-btn .v-btn__content { font-family: var(--bp-plain); font-size: 13px; font-weight: 600; }
+.v-application.theme--dark ._btn-group .v-btn .v-btn__content,
+.v-application.theme--dark ._btn-group .v-btn .v-btn__content > :not(.v-icon) { line-height: 1 !important; min-height: 0 !important; height: auto !important; }
+.v-application.theme--dark .toolhead-control-panel .v-btn { overflow: visible !important; }
+
+/* ---------- 9. fields: boxed dimensions --------------------------------- */
+.v-application.theme--dark .v-text-field--outlined .v-input__control,
+.v-application.theme--dark .v-text-field--outlined .v-input__slot { border-radius: 0 !important; overflow: visible !important; }
+.v-application.theme--dark .v-text-field--outlined .v-input__slot {
+  background: var(--bp-well) !important;
+  border: 1px solid var(--bp-line) !important;
+  box-shadow: none !important;
+}
+.v-application.theme--dark .v-text-field:not(.v-text-field--outlined) .v-input__slot { background: var(--bp-well) !important; border-radius: 0 !important; }
+.v-application.theme--dark .v-text-field.v-input--is-focused .v-input__slot { border-color: var(--bp-yellow) !important; box-shadow: 0 0 0 1px var(--bp-yellow) !important; }
+.v-application.theme--dark :is(.v-input input, .v-input textarea, .v-select__selection, .v-text-field__suffix) { color: var(--bp-chalk) !important; }
+.v-application.theme--dark .v-card.panel .v-text-field--outlined:not(.v-select) input { text-align: center; }
+.v-application.theme--dark .miniconsole-panel .v-text-field--outlined input,
+.v-application.theme--dark .v-card.panel .v-text-field--outlined input[type="text"] { text-align: left; }
+/* X, Y and Z: sized from the width of the panel, which changes at every layout step, so no figure is cut. */
+.v-application.theme--dark .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: clamp(14px, calc(7.8cqw - 15px), 20px) !important; font-weight: 600; }
+/* Small phones: Mainsail stacks the three fields, one per row. */
+@container (max-width: 340px) { .v-application.theme--dark .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 16px !important; } }
+.v-application.theme--dark .extruder-control-panel .v-text-field--outlined .v-input__slot { padding: 0 6px !important; }
+
+/* ---------- 10. sliders, progress, switches ----------------------------- */
+.v-application.theme--dark .v-slider__track-container { height: 4px !important; }
+.v-application.theme--dark .v-slider__track-background { background: var(--bp-rule) !important; border-radius: 0 !important; }
+.v-application.theme--dark .v-slider__track-fill { background: var(--bp-chalk) !important; border-radius: 0 !important; }
+/* The thumb is a compass point. */
+.v-application.theme--dark .v-slider__thumb {
+  width: 16px !important;
+  height: 16px !important;
+  border: 2px solid var(--bp-chalk) !important;
+  background: radial-gradient(circle, var(--bp-chalk) 0 2px, var(--bp-sheet) 2.6px) !important;
+  box-shadow: none !important;
+}
+.v-application.theme--dark .miscellaneous-panel .v-slider--horizontal::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% + 8px) 0 auto;
+  height: 4px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--bp-line) 0 1px, transparent 1px calc((100% - 1px) / 10));
+}
+.v-application.theme--dark .v-progress-linear { border-radius: 0 !important; overflow: hidden; }
+.v-application.theme--dark .v-progress-linear__background { background: var(--bp-well) !important; opacity: 1 !important; }
+.v-application.theme--dark .v-progress-linear__determinate { background: var(--bp-yellow) !important; }
+.v-application.theme--dark .panel-toolbar .v-progress-circular { color: var(--bp-yellow) !important; caret-color: var(--bp-yellow) !important; }
+.v-application.theme--dark .v-input--switch.v-input--is-label-active .v-input--switch__track { color: var(--bp-blue) !important; }
+.v-application.theme--dark .v-input--switch.v-input--is-label-active .v-input--switch__thumb { color: var(--bp-chalk) !important; }
+
+/* ---------- 11. tables and the temperature chart ------------------------ */
+.v-application.theme--dark .v-data-table { background: transparent !important; color: var(--bp-chalk) !important; }
+.v-application.theme--dark .v-data-table th {
+  color: var(--bp-quiet) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  font-style: var(--bp-slope);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1.5px solid var(--bp-line) !important;
+}
+.v-application.theme--dark .v-data-table tbody tr td { color: var(--bp-chalk) !important; border-bottom: 1px solid var(--bp-rule) !important; font-size: 14px !important; }
+.v-application.theme--dark .temperature-panel .v-data-table td.current { font-size: 21px !important; font-weight: 600 !important; }
+.v-application.theme--dark .temperature-panel .v-data-table td.name { font-family: var(--bp-letter) !important; font-size: 15px !important; letter-spacing: 0.03em; }
+/* A sensor's color sits in a dark item balloon, so every trace color reads on the blue sheet. */
+.v-application.theme--dark .temperature-panel td.icon .v-icon { width: 30px; height: 30px; border: 1px solid var(--bp-line); border-radius: 50%; background: var(--bp-table); font-size: 18px !important; }
+.v-application.theme--dark .temperature-panel td.icon .v-icon svg { width: 18px; height: 18px; }
+.v-application.theme--dark .files-table th { font-size: 13px !important; letter-spacing: 0; text-transform: none; }
+@media (hover: hover) {
+  .v-application.theme--dark .v-data-table tbody tr:hover { background: var(--bp-wash) !important; }
+}
+.v-application.theme--dark .temperature-panel .echarts { background: var(--bp-table) !important; border: 1px solid var(--bp-line); overflow: hidden; }
+.v-application.theme--dark .echarts svg :is(text, tspan) {
+  fill: var(--bp-chalk) !important;
+  fill-opacity: 1 !important;
+  opacity: 1 !important;
+  font-family: var(--bp-plain) !important;
+  font-size: 12px !important;
+}
+.v-application.theme--dark .temperature-panel .echarts svg path:is([stroke="rgb(255,255,255)"], [stroke="#6E7079"]) { stroke: var(--bp-line) !important; }
+
+/* Files: the weight chip and the print results, bright enough for the blue paper. */
+.v-application.theme--dark .v-data-table .v-chip { background: var(--bp-well) !important; color: var(--bp-chalk) !important; border: 1px solid var(--bp-line) !important; }
+.v-application.theme--dark .v-data-table td :is(.success--text, .green--text, .success--text .v-icon, .green--text .v-icon) { color: #8fe39b !important; }
+.v-application.theme--dark .v-data-table td :is(.error--text, .v-icon.error--text, .error--text .v-icon) { color: var(--bp-error-text) !important; }
+.v-application.theme--dark .v-data-table td :is(.primary--text, .blue--text, .v-icon.blue--text) { color: var(--bp-blue) !important; }
+
+/* ---------- 12. console ------------------------------------------------- */
+.v-application.theme--dark :is(.consoleTable, .console-table, .miniconsole-panel .os-host) { background: var(--bp-well) !important; }
+.v-application.theme--dark :is(.console-message, .consoleTableRow) { color: var(--bp-chalk) !important; font-family: var(--bp-mono) !important; font-size: 13px; }
+.v-application.theme--dark .console-time { color: var(--bp-quiet) !important; font-family: var(--bp-mono) !important; }
+.v-application.theme--dark .console-message a,
+.v-application.theme--dark .console-message .primary--text { color: var(--bp-blue) !important; }
+.v-application.theme--dark .console-message.error--text,
+.v-application.theme--dark .console-message .error--text { color: var(--bp-error-text) !important; }
+
+.v-application.theme--dark .consoleTable { padding-left: 8px; }
+.v-application.theme--dark #content .consoleTable:not(.mini) { border: 1px solid var(--bp-line); }
+.v-application.theme--dark .machine-systemload-panel .panel-toolbar + div { padding: 10px 14px 8px !important; }
+.v-application.theme--dark .miscellaneous-panel > header + div { padding: 6px 12px 4px !important; }
+.v-application.theme--dark .status-panel .filesGcodeCard :is(.v-data-table, .v-data-table__wrapper, .v-data-table__empty-wrapper),
+.v-application.theme--dark .status-panel .filesGcodeCard { border: 0 !important; background: transparent !important; }
+.v-application.theme--dark .status-panel .v-data-table__empty-wrapper td { border-bottom: 0 !important; }
+
+/* ---------- 13. tabs, menus, dialogs ------------------------------------ */
+.v-application.theme--dark .v-tabs-bar { background: transparent !important; }
+.v-application.theme--dark .v-tab { color: var(--bp-quiet) !important; font-size: 14px; letter-spacing: 0.06em !important; }
+.v-application.theme--dark .v-tab .v-icon { color: inherit !important; }
+.v-application.theme--dark .v-tab.v-tab--active { color: var(--bp-yellow) !important; background: var(--bp-pencil) !important; }
+.v-application.theme--dark .v-tab::before { opacity: 0 !important; }
+.v-application.theme--dark .v-tabs-slider { background: var(--bp-yellow) !important; }
+.v-application.theme--dark .v-menu__content,
+.v-application.theme--dark .v-dialog > .v-card:not(.panel) {
+  background: var(--bp-sheet) !important;
+  border: 1.5px solid var(--bp-chalk) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.55) !important;
+}
+.v-application.theme--dark :is(.v-dialog, .v-menu__content) :is(.text--primary, .text--secondary, .text--disabled, .v-card__text, .v-list-item__title, .v-list-item__subtitle) { color: var(--bp-chalk) !important; }
+.v-application.theme--dark .v-menu__content .v-list-item--active { background: var(--bp-pencil) !important; }
+@media (hover: hover) {
+  .v-application.theme--dark .v-menu__content .v-list-item:hover { background: var(--bp-wash) !important; }
+}
+.v-application.theme--dark .v-overlay__scrim { background: #031127 !important; }
+.v-application.theme--dark .v-tooltip__content { background: var(--bp-chalk) !important; color: var(--bp-ink) !important; border-radius: 0; font-family: var(--bp-plain); opacity: 1; }
+/* Navigation and macro rows paint #282828 inline. */
+.v-application.theme--dark .settings-menu-dialog :is(.row, .v-row)[style*="background-color"] { background-color: var(--bp-well) !important; color: var(--bp-chalk) !important; }
+.v-application.theme--dark .v-badge .v-badge__badge { background: var(--bp-chalk) !important; color: var(--bp-ink) !important; border-radius: 2px; font-family: var(--bp-plain); font-weight: 600; }
+
+/* ---------- 14. keyboard focus ------------------------------------------ */
+.v-application.theme--dark :focus-visible:where(:not(input, textarea, select, [contenteditable])) { outline: 2px solid var(--bp-yellow) !important; outline-offset: -2px !important; }
+
+/* ---------- 15. phone width --------------------------------------------- */
+@media (max-width: 599px) {
+  .v-application.theme--dark .v-text-field--outlined:not(.v-input--is-label-active) .v-label { max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis; }
+  /* The printer's name gets the room the logo leaves. */
+  .v-application.theme--dark .v-app-bar.topbar .v-toolbar__title { padding-left: 2px !important; font-size: clamp(13px, 3.9vw, 15px); letter-spacing: 0; }
+  .v-application.theme--dark .v-app-bar.topbar .v-btn.emergency-button.v-btn--icon { margin: 0 2px !important; }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "blueprint",
+  "name": "Blueprint",
+  "about": "Chalk lines on blue drafting paper, dimension arrows, one yellow pencil.",
+  "version": "0.3.0-beta",
+  "colors": [
+    { "var": "--bp-sheet", "label": "Panels (blue paper)", "default": "#0f3b7a" },
+    { "var": "--bp-table", "label": "Page behind the panels", "default": "#08234d" },
+    { "var": "--bp-chalk", "label": "Lines, headings and values", "default": "#f2f7fd" },
+    { "var": "--bp-yellow", "label": "The active item", "default": "#ffd54a" },
+    { "var": "--bp-warn", "label": "Warnings and unhomed axes", "default": "#ffab6b" },
+    { "var": "--bp-red", "label": "Emergency Stop and error buttons", "default": "#cf2318" }
+  ],
+  "presets": [],
+  "macroColor": null
+}
