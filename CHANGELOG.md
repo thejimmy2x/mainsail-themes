@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-beta
+
+- Tacticool.
+
 ## 0.1.0-beta
 
 - Crayon and Neon District.

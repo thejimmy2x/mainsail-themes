@@ -1,0 +1,16 @@
+{
+  "id": "tacticool",
+  "name": "Tacticool",
+  "about": "Green line frames on black, a radar, amber warnings.",
+  "version": "0.2.0-beta",
+  "colors": [
+    { "var": "--tc-green", "label": "Headings, icons and active items", "default": "#2ff3a0" },
+    { "var": "--tc-read", "label": "Labels, values and buttons", "default": "#d6fbea" },
+    { "var": "--tc-edge", "label": "Panel frames", "default": "#17805a" },
+    { "var": "--tc-info", "label": "Accent", "default": "#2fd0ff" },
+    { "var": "--tc-warn", "label": "Warnings and unhomed axes", "default": "#ffc145" },
+    { "var": "--tc-red", "label": "Emergency Stop and error buttons", "default": "#d11a1a" }
+  ],
+  "presets": [],
+  "macroColor": null
+}

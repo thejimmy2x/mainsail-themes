@@ -1,0 +1,849 @@
+/* ======================================================================
+   TACTICOOL: Mainsail theme. Military HUD: green line frames with cut
+   corners and corner brackets on near-black glass, one monospace face.
+   Dark mode setting only (Mainsail's default).
+   Colors you may want to change live in user.css, which is loaded last.
+
+   Color contract:
+     green   headings, frames, icons, sliders, active items
+     read    everything that is read: labels, values, button text
+     edge    panel frames      stroke  button and field outlines
+     info    cyan: second accent, never a state
+     warn    amber: unhomed axes, warning macros
+     red     Emergency Stop and "error" buttons, white type
+   ====================================================================== */
+
+@font-face { font-family: "TC Mono"; font-weight: 500; src: url("jbmono-500.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "TC Mono"; font-weight: 700; src: url("jbmono-700.woff2") format("woff2"); font-display: swap; }
+
+/* ---------- 1. tokens -------------------------------------------------- */
+:root {
+  /* user.css overrides these six. */
+  --tc-green: #2ff3a0;
+  --tc-read: #d6fbea;
+  --tc-edge: #17805a;
+  --tc-red: #d11a1a;
+  --tc-warn: #ffc145;
+  --tc-info: #2fd0ff;
+
+  --tc-void: #010605;
+  --tc-plate: #03110f;
+  --tc-plate-2: #06201a;
+  --tc-field: #020b0a;
+  --tc-row: #06201a;
+  --tc-track: #0a2f26;
+  --tc-scrim: #010403;
+  --tc-quiet: #a5dcc6;
+  --tc-ink: #02120d;
+  --tc-on-red: #ffffff;
+  --tc-error-text: #ff8d97;
+  --tc-glow: rgb(47 243 160 / 0.24);
+  --tc-glow-dim: rgb(47 243 160 / 0.08);
+  --tc-cut: 14px;                    /* corner cut of a panel; buttons use 7px */
+  --tc-drop-dialog: 0 18px 40px rgb(0 0 0 / 0.65);
+  --tc-display: "TC Mono", Consolas, ui-monospace, monospace;
+  --tc-mono: "TC Mono", Consolas, ui-monospace, monospace;
+
+  /* Derived colors. These literals match the default palette and serve
+     browsers without color-mix(); the @supports block below derives them
+     from the live tokens so changes in user.css reach them too. */
+  --tc-stroke: #22b57c;              /* edge 55 % + green */
+  --tc-divider: rgb(23 128 90 / 0.85);
+  --tc-rule: rgb(23 128 90 / 0.9);
+  --tc-rule-dim: rgb(23 128 90 / 0.55);
+  --tc-green-wash: rgb(47 243 160 / 0.08);
+  --tc-green-wash-2: rgb(47 243 160 / 0.12);
+  --tc-read-wash: rgb(214 251 234 / 0.06);
+  --tc-chart-grid: rgb(47 243 160 / 0.28);
+  --tc-red-press: #a71515;           /* red 80 % + black */
+  --tc-time: #4f9d83;                /* quiet 65 % on the field: times sit under the console lines */
+  --tc-void-78: rgb(1 6 5 / 0.78);
+  --tc-void-28: rgb(1 6 5 / 0.28);
+
+  /* Console window: ten log rows. A row is 35px tall and the next starts
+     29px later, plus the 1px border top and bottom. */
+  --tc-console-rows: 10;
+  --tc-console-pitch: 29px;
+  --tc-console-last: 35px;
+
+  /* Shared layout.css hooks */
+  --sl-slider-label: 128px;
+  --sl-slider-max: 240px;
+  --sl-mono: var(--tc-mono);
+  --sl-text: var(--tc-read);
+  --sl-text-dim: var(--tc-quiet);
+  --sl-text-faint: var(--tc-quiet);
+}
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --tc-stroke: color-mix(in srgb, var(--tc-edge) 55%, var(--tc-green));
+    --tc-divider: color-mix(in srgb, var(--tc-edge) 85%, transparent);
+    --tc-rule: color-mix(in srgb, var(--tc-edge) 90%, transparent);
+    --tc-rule-dim: color-mix(in srgb, var(--tc-edge) 55%, transparent);
+    --tc-glow: color-mix(in srgb, var(--tc-green) 24%, transparent);
+    --tc-glow-dim: color-mix(in srgb, var(--tc-green) 8%, transparent);
+    --tc-green-wash: color-mix(in srgb, var(--tc-green) 8%, transparent);
+    --tc-green-wash-2: color-mix(in srgb, var(--tc-green) 12%, transparent);
+    --tc-read-wash: color-mix(in srgb, var(--tc-read) 6%, transparent);
+    --tc-chart-grid: color-mix(in srgb, var(--tc-green) 28%, transparent);
+    --tc-red-press: color-mix(in srgb, var(--tc-red) 80%, #000);
+    --tc-time: color-mix(in srgb, var(--tc-quiet) 65%, var(--tc-field));
+    --tc-void-78: color-mix(in srgb, var(--tc-void) 78%, transparent);
+    --tc-void-28: color-mix(in srgb, var(--tc-void) 28%, transparent);
+  }
+}
+
+.v-application.theme--dark {
+  /* Vuetify reads these for its color classes (primary, warning, ...). */
+  --v-primary-base: var(--tc-green);
+  --v-secondary-base: var(--tc-read);
+  --v-accent-base: var(--tc-green);
+  --v-success-base: var(--tc-read);
+  --v-warning-base: var(--tc-warn);
+  --v-error-base: var(--tc-red);
+  --v-info-base: var(--tc-read);
+  --v-anchor-base: var(--tc-green);
+  color: var(--tc-read) !important;
+  background: var(--tc-void) !important;
+  background-image: none !important;
+  font-family: var(--tc-mono) !important;
+  font-weight: 500;
+  font-size: 14px;
+  isolation: isolate;
+  caret-color: var(--tc-read);
+}
+
+/* ---------- 2. page and background -------------------------------------- */
+/* Page chrome outside the app, so the field is dark before Vuetify mounts. */
+html, body { background: var(--tc-void) !important; background-image: none !important; }
+html { scrollbar-color: var(--tc-edge) var(--tc-void); }
+::-webkit-scrollbar { width: 10px; height: 10px; background: var(--tc-void); }
+::-webkit-scrollbar-thumb { background: var(--tc-edge); }
+:where(.v-application.theme--dark) #content,
+:where(.v-application.theme--dark) .v-main,
+:where(.v-application.theme--dark) .v-main__wrap { background: transparent !important; background-image: none !important; }
+
+/* ---------- 3. type ----------------------------------------------------- */
+.v-application:where(.theme--dark) .v-toolbar__title,
+:where(.v-application.theme--dark) .v-card.panel .v-toolbar__title .subheading,
+.v-application:where(.theme--dark) .v-btn,
+.v-application:where(.theme--dark) .v-tab,
+.v-application:where(.theme--dark) .v-list-item__title {
+  font-family: var(--tc-display) !important;
+}
+.v-application:where(.theme--dark) .v-input input,
+.v-application:where(.theme--dark) .v-select__selection,
+.v-application:where(.theme--dark) .v-data-table td,
+:where(.v-application.theme--dark) .temperature-panel .v-data-table td.current,
+:where(.v-application.theme--dark) .toolhead-control-panel .v-text-field input {
+  font-family: var(--tc-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+.v-application:where(.theme--dark) .v-label { color: var(--tc-quiet) !important; }
+
+/* ---------- 4. top bar -------------------------------------------------- */
+:where(.v-application.theme--dark) .v-app-bar.topbar {
+  background: var(--tc-void) !important;
+  background-repeat: no-repeat !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+/* Half the bar minus about half the Emergency Stop and the logo, so the
+   title never runs under the centered stop button. */
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--tc-green) !important;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+:where(.v-application.theme--dark) img.nav-logo {
+  height: 44px !important;
+  width: 154px !important;
+  max-width: none !important;
+  flex: 0 0 154px !important;
+  object-fit: contain;
+  object-position: left center;
+}
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn--icon .v-icon { color: var(--tc-green) !important; }
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn:not(.v-btn--icon):not(.emergency-button) {
+  height: 32px !important;
+  background: var(--tc-green) !important;
+  color: var(--tc-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* Emergency Stop: centered, always red with white type, also on hover. */
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, calc(-50% - 2px)) !important;
+  z-index: 4;
+  width: auto !important;
+  height: 38px !important;
+  padding: 0 20px !important;
+  border-radius: 10px !important;
+  border: 0 !important;
+  background: var(--tc-red) !important;
+  background-image: none !important;
+  color: var(--tc-on-red) !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+  filter: none !important;
+  letter-spacing: 0.06em !important;
+}
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button .v-btn__content { font-size: 16px; color: var(--tc-on-red) !important; }
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button .v-icon { color: var(--tc-on-red) !important; font-size: 20px !important; }
+/* Below the md breakpoint Mainsail drops the words (d-none) and switches on v-btn--icon. Keep the label. */
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button.v-btn--icon {
+  width: auto !important;
+  border-radius: 10px !important;
+}
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button .d-none { display: inline !important; }
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button:active { background: var(--tc-red-press) !important; }
+@media (hover: hover) {
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn:not(.v-btn--icon):not(.emergency-button):hover {
+    background: var(--tc-read) !important;
+    color: var(--tc-ink) !important;
+  }
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button:hover {
+    background: var(--tc-red-press) !important;
+    color: var(--tc-on-red) !important;
+  }
+}
+@media (max-width: 959px) {
+  :where(.v-application.theme--dark) img.nav-logo { width: 108px !important; flex-basis: 108px !important; }
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: 88px !important; }
+}
+
+/* ---------- 5. left nav ------------------------------------------------- */
+:where(.v-application.theme--dark) .v-navigation-drawer { background: var(--tc-void) !important; }
+:where(.v-application.theme--dark) #nav-header { background: transparent !important; border-bottom: 1px solid var(--tc-edge); }
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list {
+  background: linear-gradient(180deg, var(--tc-void-78), var(--tc-void-28) 72%, transparent) !important;
+}
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item { border-radius: 0 !important; min-height: 40px; }
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item__title {
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item .v-icon { color: var(--tc-quiet) !important; }
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item--active .v-list-item__title,
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item--active .v-icon { color: var(--tc-green) !important; }
+:where(.v-application.theme--dark) .v-navigation-drawer--mini-variant { width: 68px !important; }
+:where(.v-application.theme--dark) .v-navigation-drawer--mini-variant ~ .v-main { padding-left: 68px !important; }
+@media (hover: hover) {
+  :where(.v-application.theme--dark) .v-navigation-drawer .v-list-item:hover { background: var(--tc-green-wash) !important; }
+  :where(.v-application.theme--dark) .v-navigation-drawer .v-list-item:hover .v-list-item__title,
+  :where(.v-application.theme--dark) .v-navigation-drawer .v-list-item:hover .v-icon { color: #fff !important; }
+}
+
+/* ---------- 6. panels --------------------------------------------------- */
+:where(.v-application.theme--dark) .v-sheet.v-card.theme--dark,
+.v-application:where(.theme--dark) .v-card.panel.theme--dark {
+  background: var(--tc-plate) !important;
+  color: var(--tc-read) !important;
+  border: 2px solid var(--tc-edge) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+:where(.v-application.theme--dark) .v-card.panel { position: relative; }
+:where(.v-application.theme--dark) .v-card.panel .v-toolbar.v-sheet {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--tc-green) !important;
+  border-radius: 0 !important;
+}
+:where(.v-application.theme--dark) .v-card.panel .panel-toolbar .v-toolbar__content { height: 44px !important; padding: 0 10px 0 16px !important; }
+:where(.v-application.theme--dark) .v-card.panel .v-toolbar__title { min-width: 0; overflow: hidden; display: flex; align-items: center; }
+:where(.v-application.theme--dark) .v-card.panel .v-toolbar__title .subheading {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--tc-green) !important;
+}
+.v-application:where(.theme--dark) .v-divider { border-color: var(--tc-divider) !important; }
+:where(.v-application.theme--dark) .v-card.panel .v-list { background: transparent !important; }
+.v-application:where(.theme--dark) .v-badge__badge {
+  background: var(--tc-plate-2) !important;
+  color: var(--tc-green) !important;
+  border: 1px solid var(--tc-edge);
+  border-radius: 0;
+}
+
+/* ---------- 7. icons and text on tiles ---------------------------------- */
+/* Icons inside buttons take the button's color... */
+:where(.v-application.theme--dark) .v-card.panel .v-btn .v-icon { color: inherit !important; }
+/* ...every other tile icon is green. */
+:where(.v-application.theme--dark) .v-card.panel .v-toolbar .v-icon,
+:where(.v-application.theme--dark) .v-card.panel .panel-toolbar .v-btn .v-icon,
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--plain:not(.error):not(.warning) .v-icon,
+:where(.v-application.theme--dark) .status-panel .v-tab:not(.v-tab--active) .v-icon,
+:where(.v-application.theme--dark) .v-card.panel .v-input .v-icon,
+:where(.v-application.theme--dark) .v-card.panel .v-subheader .v-icon,
+:where(.v-application.theme--dark) .miscellaneous-panel ._light-subheader .v-icon,
+:where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > .v-icon,
+:where(.v-application.theme--dark) .v-card.panel .v-toolbar .v-icon.disabled--text { color: var(--tc-green) !important; }
+:where(.v-application.theme--dark) .extruder-control-panel .text-caption .v-icon { color: var(--tc-read) !important; opacity: 1 !important; }
+
+/* Labels and loose tile text are green. The console keeps its own colors. */
+:where(.v-application.theme--dark) .v-card.panel .v-card__text,
+:where(.v-application.theme--dark) .v-card.panel .v-card__actions {
+  color: var(--tc-green) !important;
+  background: transparent !important;
+}
+:where(.v-application.theme--dark) .v-card.panel .v-list-item__title,
+:where(.v-application.theme--dark) .v-card.panel .v-list-item__subtitle,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .text--primary,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .text--secondary,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .text--disabled,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-label,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-subheader,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) ._light-subheader span { color: var(--tc-green) !important; }
+/* Readouts are pale green: extrusion caption, disabled toolhead label (Z-Offset is one text node). */
+:where(.v-application.theme--dark) .v-card.panel.extruder-control-panel .text-caption.text--disabled,
+:where(.v-application.theme--dark) .toolhead-control-panel .v-label.v-label--is-disabled { color: var(--tc-read) !important; }
+
+/* ---------- 8. buttons -------------------------------------------------- */
+/* Shape. :where() keeps this rule at low specificity so every paint rule
+   below (outline, warning, error) wins over it. */
+.v-application:where(.theme--dark) .v-btn {
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  min-width: 0 !important;
+  overflow: hidden;
+}
+.v-application:where(.theme--dark) .v-btn:where(:not(.v-btn--icon, .v-btn--round, .v-btn--fab, .emergency-button)) {
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-size--default { height: 34px !important; padding: 0 12px !important; font-size: 13px !important; }
+:where(.v-application.theme--dark) .v-card.panel[class*="macrogroup_"] .v-btn .v-btn__content {
+  font-weight: 700 !important;
+  /* Macro names wrap, they are never cut. */
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  text-overflow: clip;
+  text-align: center;
+  line-height: 1.2 !important;
+}
+:where(.v-application.theme--dark) .v-card.panel[class*="macrogroup_"] .v-btn:where(.v-size--default, .v-size--small) {
+  height: auto !important;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+/* A macro with a parameter arrow has less width. */
+:where(.v-application.theme--dark) .v-card.panel[class*="macrogroup_"] .v-btn.macroWithParameters { padding-left: 4px !important; padding-right: 4px !important; }
+:where(.v-application.theme--dark) .v-card.panel[class*="macrogroup_"] .v-btn.macroWithParameters .v-btn__content { letter-spacing: 0 !important; }
+/* A filled button that is off (Retract and Extrude with a cold nozzle) has to look off. */
+.v-application:where(.theme--dark) .v-btn.v-btn--disabled.v-btn--has-bg { opacity: 0.45; }
+/* Toolhead: no cut corners, no caps, so X Y Z and the step values are not clipped. */
+:where(.v-application.theme--dark) .toolhead-control-panel .v-btn {
+  overflow: visible !important;
+  clip-path: none !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border-radius: 0 !important;
+}
+
+/* Default paint: green type on a stroke outline. */
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg:not(.error):not(.warning),
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined:not(.error):not(.warning) { background: transparent !important; color: var(--tc-green) !important; }
+
+/* Warning: Mainsail's attention color. Unhomed X, Y, Z and ALL, and macros
+   set to "warning". Its own color so it never reads as a normal button. */
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.warning,
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined.warning {
+  background: transparent !important;
+  color: var(--tc-warn) !important;
+  box-shadow: inset 0 0 0 2px var(--tc-warn) !important;
+}
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.warning .v-btn__content,
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined.warning .v-btn__content { color: var(--tc-warn) !important; }
+
+/* Error: solid red, white type. */
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.error {
+  background: var(--tc-red) !important;
+  color: var(--tc-on-red) !important;
+  box-shadow: none !important;
+}
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.error .v-btn__content,
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.error .v-icon { color: var(--tc-on-red) !important; }
+
+/* Selected toggles: solid green. */
+:where(.v-application.theme--dark) .extruder-control-panel .v-btn.v-btn--active,
+.v-application:where(.theme--dark) .v-btn-toggle > .v-btn.v-btn--active,
+.v-application:where(.theme--dark) ._btn-group > .v-btn.v-btn--active {
+  background: var(--tc-green) !important;
+  color: var(--tc-ink) !important;
+  box-shadow: none !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .v-btn.v-btn--active .v-btn__content,
+.v-application:where(.theme--dark) .v-btn-toggle > .v-btn.v-btn--active .v-btn__content { color: var(--tc-ink) !important; }
+
+/* Pressed and hover. Hover is for mouse devices only. Error keeps its red. */
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.error:active { background: var(--tc-red-press) !important; }
+@media (hover: hover) {
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg:not(.error):not(.warning):hover,
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined:not(.error):not(.warning):hover {
+    background: var(--tc-green) !important;
+    color: var(--tc-ink) !important;
+    box-shadow: none !important;
+  }
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg:not(.error):not(.warning):hover .v-btn__content,
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined:not(.error):not(.warning):hover .v-btn__content { color: var(--tc-ink) !important; }
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.warning:hover,
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined.warning:hover {
+    background: var(--tc-warn) !important;
+    color: var(--tc-ink) !important;
+    box-shadow: none !important;
+  }
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.warning:hover .v-btn__content,
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.warning:hover .v-icon,
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined.warning:hover .v-btn__content { color: var(--tc-ink) !important; }
+  :where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg.error:hover { background: var(--tc-red-press) !important; }
+}
+
+/* ---------- 9. fields --------------------------------------------------- */
+.v-application:where(.theme--dark) .v-text-field--outlined .v-input__control,
+.v-application:where(.theme--dark) .v-text-field--outlined .v-input__slot {
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+.v-application:where(.theme--dark) .v-text-field--outlined .v-input__slot {
+  background: var(--tc-field) !important;
+  background-clip: padding-box !important;
+  border: 1px solid var(--tc-stroke) !important;
+}
+.v-application:where(.theme--dark) .v-text-field--outlined.v-input--is-focused .v-input__slot { border-color: var(--tc-read) !important; }
+.v-application:where(.theme--dark) .v-text-field:not(.v-text-field--outlined) .v-input__slot {
+  background: var(--tc-field) !important;
+  border-radius: 0 !important;
+}
+.v-application:where(.theme--dark) .v-input input,
+.v-application:where(.theme--dark) .v-select__selection,
+.v-application:where(.theme--dark) .v-text-field__suffix { color: var(--tc-read) !important; }
+:where(.v-application.theme--dark) .v-card.panel .v-text-field--outlined input { text-align: center !important; color: var(--tc-read) !important; }
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-input input,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-select__selection,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-text-field__suffix { color: var(--tc-read) !important; }
+
+/* ---------- 10. slider rows (fans, lights, pins) ------------------------ */
+:where(.v-application.theme--dark) .v-card.panel ._fan-slider-subheader > span:not(.font-weight-bold),
+:where(.v-application.theme--dark) .v-card.panel ._tool-slider-subheader > span:not(.font-weight-bold) {
+  font-size: 13px !important;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tc-green) !important;
+}
+/* Values on the right of a row are pale green. */
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-subheader > span.font-weight-bold,
+:where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span.font-weight-bold { color: var(--tc-read) !important; }
+/* The bulb of an output_pin row is an icon, so it is green like the others. */
+:where(.v-application.theme--dark) .miscellaneous-panel ._fan-slider-subheader > span:not(.v-icon):not(.font-weight-bold):first-child::before { background: var(--tc-green); }
+/* Miscellaneous: 14px left inset keeps the fan and bulb icons inside the frame. */
+:where(.v-application.theme--dark) .miscellaneous-panel > header + div { padding: 4px 10px 4px 14px !important; }
+
+/* ---------- 11. toolhead and extruder ----------------------------------- */
+/* "Position:" is a label (green); "absolute" and the [0.00] limits are values (pale green). */
+:where(.v-application.theme--dark) .toolhead-control-panel .v-subheader > span.text-no-wrap:last-of-type,
+:where(.v-application.theme--dark) .toolhead-control-panel .v-subheader > span:not(.v-icon):not(.text-no-wrap) { color: var(--tc-read) !important; }
+:where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input {
+  font-weight: 700;
+  color: var(--tc-read) !important;
+  text-shadow: none !important;
+}
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input input { color: var(--tc-read) !important; }
+:where(.v-application.theme--dark) .extruder-control-panel .col:has(> ._tool-slider-subheader) ._slider-input .v-text-field__suffix { color: var(--tc-read) !important; }
+
+/* ---------- 12. sliders, progress, switches ----------------------------- */
+.v-application:where(.theme--dark) .v-slider__track-background { background: var(--tc-track) !important; border-radius: 0 !important; }
+.v-application:where(.theme--dark) .v-slider__track-fill { border-radius: 0 !important; box-shadow: none !important; }
+.v-application:where(.theme--dark) .v-slider__thumb { border-radius: 0 !important; box-shadow: none !important; }
+.v-application:where(.theme--dark) .v-progress-linear { border-radius: 0 !important; overflow: hidden; }
+.v-application:where(.theme--dark) .v-progress-linear__determinate { box-shadow: none !important; }
+.v-application:where(.theme--dark) .v-progress-linear__background { background: var(--tc-track) !important; opacity: 1 !important; }
+.v-application:where(.theme--dark) .v-input--switch .v-input--switch__thumb { box-shadow: none !important; }
+.v-application:where(.theme--dark) .v-input--switch.v-input--is-label-active .v-input--switch__track { color: var(--tc-green) !important; }
+.v-application:where(.theme--dark) .v-input--switch.v-input--is-label-active .v-input--switch__thumb { color: var(--tc-ink) !important; box-shadow: none !important; }
+
+/* ---------- 13. tables and the temperature chart ------------------------ */
+.v-application:where(.theme--dark) .v-data-table,
+:where(.v-application.theme--dark) .theme--dark.v-data-table { background: transparent !important; color: var(--tc-read) !important; }
+.v-application:where(.theme--dark) .v-data-table th {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tc-green) !important;
+  border-bottom: 1px solid var(--tc-rule) !important;
+}
+.v-application.theme--dark .v-data-table tbody tr td {
+  color: var(--tc-read) !important;
+  border-bottom: 1px solid var(--tc-rule-dim) !important;
+  font-size: 14px !important;
+}
+/* Heater names are labels; current, state, and the print status are values. */
+.v-application.theme--dark .v-card.panel .v-data-table tbody tr td.name,
+.v-application.theme--dark .v-card.panel .v-data-table tbody tr td.name span { color: var(--tc-green) !important; }
+.v-application.theme--dark .v-card.panel .v-data-table tbody tr td.current,
+.v-application.theme--dark .v-card.panel .v-data-table tbody tr td.current span,
+.v-application.theme--dark .v-card.panel .v-data-table tbody tr td.state,
+.v-application.theme--dark .v-card.panel .v-data-table tbody tr td.state span,
+.v-application.theme--dark .status-panel .v-data-table tbody tr td { color: var(--tc-read) !important; }
+:where(.v-application.theme--dark) .temperature-panel .v-data-table td.current {
+  font-size: clamp(28px, 3vw, 44px) !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  color: var(--tc-read) !important;
+  text-align: center !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}
+:where(.v-application.theme--dark) .temperature-panel .v-data-table td:nth-child(3) {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--tc-read) !important;
+  text-align: center !important;
+}
+@media (hover: hover) {
+  .v-application:where(.theme--dark) .v-data-table tbody tr:hover { background: var(--tc-read-wash) !important; }
+}
+/* ECharts draws an SVG. Axis type is green; its default grid strokes are
+   matched by color because they carry no class. Traces keep their colors. */
+:where(.v-application.theme--dark) .temperature-panel .echarts {
+  background: var(--tc-field) !important;
+  border: 1px solid var(--tc-edge);
+  overflow: hidden;
+}
+:where(.v-application.theme--dark) .temperature-panel .echarts svg text,
+:where(.v-application.theme--dark) .temperature-panel .echarts svg tspan {
+  fill: var(--tc-green) !important;
+  color: var(--tc-green) !important;
+  opacity: 1 !important;
+  font-family: var(--tc-display) !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+}
+:where(.v-application.theme--dark) .temperature-panel .echarts svg path[stroke="rgb(255,255,255)"],
+:where(.v-application.theme--dark) .temperature-panel .echarts svg path[stroke="#6E7079"] {
+  stroke: var(--tc-chart-grid) !important;
+}
+:where(.v-application.theme--dark) .status-panel .filesGcodeCard.v-card,
+:where(.v-application.theme--dark) .status-panel .filesGcodeCard .v-data-table,
+:where(.v-application.theme--dark) .status-panel .filesGcodeCard .v-data-table__wrapper,
+:where(.v-application.theme--dark) .status-panel .v-data-table__empty-wrapper,
+:where(.v-application.theme--dark) .status-panel .v-data-table__empty-wrapper td {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--tc-quiet) !important;
+  width: 100% !important;
+}
+
+/* ---------- 14. console ------------------------------------------------- */
+:where(.v-application.theme--dark) .miniconsole-panel .os-host,
+:where(.v-application.theme--dark) .miniconsole-panel .consoleTable,
+:where(.v-application.theme--dark) .v-card.panel .console-table {
+  background: var(--tc-field) !important;
+  color: var(--tc-read) !important;
+  border: 1px solid var(--tc-edge);
+  overflow: hidden;
+}
+/* Dashboard console shows ten whole rows; older lines still scroll. */
+:where(.v-application.theme--dark) .miniconsole-panel .os-host {
+  --tc-console-height: calc(var(--tc-console-pitch) * (var(--tc-console-rows) - 1) + var(--tc-console-last) + 2px);
+  height: var(--tc-console-height) !important;
+  min-height: var(--tc-console-height) !important;
+  max-height: var(--tc-console-height) !important;
+}
+:where(.v-application.theme--dark) .miniconsole-panel .consoleTableRow,
+:where(.v-application.theme--dark) .miniconsole-panel .console-message,
+:where(.v-application.theme--dark) .miniconsole-panel .console-message.text--primary,
+.v-application.theme--dark .miniconsole-panel .console-message.text--disabled {
+  color: var(--tc-read) !important;
+  font-family: var(--tc-mono) !important;
+  font-size: 13px !important;
+}
+/* Times are metadata: dimmed green, so the pale green lines lead. */
+.v-application.theme--dark .miniconsole-panel .console-time,
+.v-application.theme--dark .miniconsole-panel .console-time.text--disabled { color: var(--tc-time) !important; }
+:where(.v-application.theme--dark) .miniconsole-panel .console-message.error--text { color: var(--tc-error-text) !important; }
+
+/* ---------- 15. tabs, menus, dialogs ------------------------------------ */
+.v-application:where(.theme--dark) .v-tabs:not(.v-tabs--vertical) .v-tabs-bar { height: 34px !important; background: transparent !important; }
+.v-application:where(.theme--dark) .v-tabs--vertical .v-tabs-bar { height: 100% !important; background: var(--tc-plate) !important; }
+.v-application:where(.theme--dark) .v-tab { color: var(--tc-quiet) !important; font-weight: 700 !important; letter-spacing: 0.06em !important; }
+.v-application:where(.theme--dark) .v-tab--active { color: var(--tc-ink) !important; background: var(--tc-green) !important; }
+.v-application:where(.theme--dark) .v-tabs-slider { background: var(--tc-green) !important; }
+.v-application:where(.theme--dark) .v-menu__content,
+.v-application:where(.theme--dark) .v-dialog > .v-card {
+  background: var(--tc-plate) !important;
+  color: var(--tc-read) !important;
+  border: 2px solid var(--tc-edge) !important;
+  border-radius: 0 !important;
+  box-shadow: var(--tc-drop-dialog) !important;
+}
+:where(.v-application.theme--dark) .v-dialog .text--primary,
+:where(.v-application.theme--dark) .v-dialog .text--secondary,
+:where(.v-application.theme--dark) .v-dialog .text--disabled,
+:where(.v-application.theme--dark) .v-menu__content .text--primary,
+:where(.v-application.theme--dark) .v-menu__content .text--secondary,
+:where(.v-application.theme--dark) .v-menu__content .text--disabled { color: var(--tc-read) !important; }
+.v-application:where(.theme--dark) .v-tooltip__content {
+  background: var(--tc-green) !important;
+  color: var(--tc-ink) !important;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Opacity stays with Vuetify. A locked opacity blocks the close fade. */
+.v-application:where(.theme--dark) .v-overlay__scrim { background: var(--tc-scrim) !important; }
+/* Navigation rows and macro reorder rows paint #282828 inline, so they are
+   matched by that inline style. Dialog type is light, so force the plate. */
+:where(.v-application.theme--dark) .settings-menu-dialog .row[style*="background-color"],
+:where(.v-application.theme--dark) .settings-menu-dialog .v-row[style*="background-color"] {
+  background-color: var(--tc-row) !important;
+  color: var(--tc-read) !important;
+  border-radius: 0;
+}
+:where(.v-application.theme--dark) .settings-menu-dialog .row[style*="background-color"] .settings-row-title,
+:where(.v-application.theme--dark) .settings-menu-dialog .v-row[style*="background-color"] .settings-row-title,
+:where(.v-application.theme--dark) .settings-menu-dialog .row[style*="background-color"] .v-icon,
+:where(.v-application.theme--dark) .settings-menu-dialog .v-row[style*="background-color"] .v-icon { color: var(--tc-read) !important; }
+@media (hover: hover) {
+  :where(.v-application.theme--dark) .v-menu__content .v-list-item:hover { background: var(--tc-green-wash-2) !important; }
+}
+
+/* ---------- 16. keyboard focus ------------------------------------------ */
+/* fixes.css hides Vuetify's ::before overlay, which was its focus mark, and
+   the cut corners would clip an outside outline. Draw the ring inside the box.
+   Text fields are left out: their slot border already turns pale green on focus. */
+.v-application:where(.theme--dark) :focus-visible:where(:not(input, textarea, select, [contenteditable])) {
+  outline: 2px solid var(--tc-read) !important;
+  outline-offset: -2px !important;
+}
+
+/* ---------- 17. narrow places ------------------------------------------- */
+/* Names typed in Interface Settings are text, and the mono face is too wide for the field. */
+:where(.v-application.theme--dark) .v-dialog .v-text-field input[type="text"] { font-family: var(--tc-display) !important; font-size: 14px; }
+@media (max-width: 599px) {
+  /* The stop button with its words covers the icons next to it: icon only on a phone, as in stock Mainsail. */
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button .d-none { display: none !important; }
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button.v-btn--icon { width: 48px !important; padding: 0 !important; }
+}
+
+/* ---------- 18. HUD frames ---------------------------------------------- */
+/* Panel: cut corners, a thin line, bright brackets on the corners. The plate is
+   clipped to the shape; ::after draws the diagonals and brackets on top of
+   everything inside, so a table or chart never covers the frame. */
+.v-application:where(.theme--dark) .v-card.panel.theme--dark {
+  border: 1px solid var(--tc-stroke) !important;
+  box-shadow: inset 0 0 26px var(--tc-glow-dim) !important;
+  background-image: none !important;
+  clip-path: polygon(var(--tc-cut) 0, calc(100% - var(--tc-cut)) 0, 100% var(--tc-cut), 100% calc(100% - var(--tc-cut)), calc(100% - var(--tc-cut)) 100%, var(--tc-cut) 100%, 0 calc(100% - var(--tc-cut)), 0 var(--tc-cut));
+}
+.v-application:where(.theme--dark) .v-card.panel.theme--dark::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  pointer-events: none;
+  --g: var(--tc-green);
+  --d: calc(var(--tc-cut) * 0.7071 + 2.5px);
+  background:
+    linear-gradient(135deg, var(--g) var(--d), transparent calc(var(--d) + 0.6px)) left top,
+    linear-gradient(225deg, var(--g) var(--d), transparent calc(var(--d) + 0.6px)) right top,
+    linear-gradient(45deg, var(--g) var(--d), transparent calc(var(--d) + 0.6px)) left bottom,
+    linear-gradient(315deg, var(--g) var(--d), transparent calc(var(--d) + 0.6px)) right bottom,
+    linear-gradient(var(--g), var(--g)) left top, linear-gradient(var(--g), var(--g)) left top,
+    linear-gradient(var(--g), var(--g)) right top, linear-gradient(var(--g), var(--g)) right top,
+    linear-gradient(var(--g), var(--g)) left bottom, linear-gradient(var(--g), var(--g)) left bottom,
+    linear-gradient(var(--g), var(--g)) right bottom, linear-gradient(var(--g), var(--g)) right bottom;
+  background-size:
+    20px 20px, 20px 20px, 20px 20px, 20px 20px,
+    30px 3px, 3px 30px, 30px 3px, 3px 30px, 30px 3px, 3px 30px, 30px 3px, 3px 30px;
+  background-repeat: no-repeat;
+}
+/* Title: bright caps, hatch marks, and a line under it that steps up on the right. */
+:where(.v-application.theme--dark) .v-card.panel .v-toolbar.v-sheet { box-shadow: none !important; }
+:where(.v-application.theme--dark) .v-card.panel .panel-toolbar::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--tc-stroke), var(--tc-stroke)) left bottom / calc(50% - 3px) 1px,
+    linear-gradient(to top left, transparent calc(50% - 0.7px), var(--tc-stroke) calc(50% - 0.7px), var(--tc-stroke) calc(50% + 0.7px), transparent calc(50% + 0.7px)) 50% 0 / 7px 7px,
+    linear-gradient(var(--tc-stroke), var(--tc-stroke)) right top / calc(50% - 3px) 1px;
+  background-repeat: no-repeat;
+}
+:where(.v-application.theme--dark) .v-card.panel .v-toolbar__title .subheading { font-size: 18px; letter-spacing: 0.03em; }
+/* Hatch marks sit in the empty part of the bar, so a long title pushes them out and is never cut for them. */
+:where(.v-application.theme--dark) .v-card.panel .panel-toolbar .v-toolbar__content > .spacer {
+  align-self: center;
+  height: 10px;
+  margin-left: 14px;
+  background: repeating-linear-gradient(115deg, transparent 0 6px, var(--tc-stroke) 6px 7.2px) left center / 30px 10px no-repeat;
+}
+:where(.v-application.theme--dark) .v-card.panel .panel-toolbar + div { padding-top: 6px; }
+:where(.v-application.theme--dark) .v-card.panel[class*="macrogroup_"] .panel-toolbar .v-toolbar__content { padding-right: 4px !important; }
+
+/* ---------- 19. HUD buttons, menu, bars ---------------------------------- */
+/* Boxed buttons: 7px cut corners, thin outline, light from the inside. --bc is the line color. */
+.v-application:where(.theme--dark) .v-card.panel[class*="macrogroup_"] .v-btn.v-btn--has-bg,
+.v-application:where(.theme--dark) .extruder-control-panel .v-btn.v-btn--has-bg.v-size--small,
+.v-application:where(.theme--dark) .v-dialog .v-btn.v-btn--has-bg,
+.v-application:where(.theme--dark) .v-navigation-drawer .v-list-item {
+  --bc: var(--tc-stroke);
+  --bd: 6.4px;
+  --cut: linear-gradient(135deg, var(--bc) var(--bd), transparent calc(var(--bd) + 0.6px)) left top / 12px 12px no-repeat,
+    linear-gradient(225deg, var(--bc) var(--bd), transparent calc(var(--bd) + 0.6px)) right top / 12px 12px no-repeat,
+    linear-gradient(45deg, var(--bc) var(--bd), transparent calc(var(--bd) + 0.6px)) left bottom / 12px 12px no-repeat,
+    linear-gradient(315deg, var(--bc) var(--bd), transparent calc(var(--bd) + 0.6px)) right bottom / 12px 12px no-repeat;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+}
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg:not(.error):not(.warning),
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined:not(.error):not(.warning) {
+  box-shadow: inset 0 0 0 1px var(--tc-stroke) !important;
+}
+.v-application.theme--dark .v-card.panel[class*="macrogroup_"] .v-btn.v-btn--has-bg:not(.error):not(.warning),
+.v-application.theme--dark .extruder-control-panel .v-btn.v-btn--has-bg.v-size--small:not(.v-btn--active) {
+  background: var(--cut), var(--tc-field) !important;
+  box-shadow: inset 0 0 0 1px var(--bc), inset 0 0 12px var(--tc-glow) !important;
+}
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--has-bg:not(.error):not(.warning) .v-btn__content,
+:where(.v-application.theme--dark) .v-card.panel .v-btn.v-btn--outlined:not(.error):not(.warning) .v-btn__content { color: var(--tc-read) !important; }
+@media (hover: hover) {
+  .v-application.theme--dark .v-card.panel[class*="macrogroup_"] .v-btn.v-btn--has-bg:not(.error):not(.warning):hover,
+  .v-application.theme--dark .extruder-control-panel .v-btn.v-btn--has-bg.v-size--small:not(.v-btn--active):hover {
+    --bc: var(--tc-green);
+    background: var(--cut), var(--tc-plate-2) !important;
+    box-shadow: inset 0 0 0 1px var(--bc), inset 0 0 18px var(--tc-green) !important;
+  }
+  .v-application.theme--dark .v-card.panel[class*="macrogroup_"] .v-btn.v-btn--has-bg:not(.error):not(.warning):hover .v-btn__content { color: #fff !important; }
+}
+:where(.v-application.theme--dark) .v-card.panel[class*="macrogroup_"] .v-btn:where(.v-size--default, .v-size--small) { min-height: 40px; }
+:where(.v-application.theme--dark) .v-card.panel[class*="macrogroup_"] .v-btn .v-btn__content { font-size: 13px !important; letter-spacing: 0 !important; }
+:where(.v-application.theme--dark) .v-card.panel[class*="macrogroup_"] .v-btn.macroWithParameters .v-btn__content { font-size: 12px !important; }
+
+/* Menu: one framed box per page, the open page lit. */
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item {
+  margin: 0 8px 7px 8px;
+  background: var(--cut), var(--tc-field) !important;
+  box-shadow: inset 0 0 0 1px var(--bc);
+  --bc: var(--tc-edge);
+}
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item--active {
+  --bc: var(--tc-green);
+  background: var(--cut), var(--tc-plate-2) !important;
+  box-shadow: inset 0 0 0 1px var(--bc), inset 0 0 16px var(--tc-glow);
+}
+@media (hover: hover) {
+  :where(.v-application.theme--dark) .v-navigation-drawer .v-list-item:hover { --bc: var(--tc-green); background: var(--cut), var(--tc-plate-2) !important; }
+}
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list { padding-top: 10px !important; }
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item__title { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--tc-read) !important; }
+:where(.v-application.theme--dark) .v-navigation-drawer { border-right: 1px solid var(--tc-stroke) !important; }
+:where(.v-application.theme--dark) .v-navigation-drawer .v-list-item { border: 0 !important; }
+/* The help button at the bottom has no frame, so the radar stays whole. */
+:where(.v-application.theme--dark) .v-navigation-drawer .v-navigation-drawer__append .v-list-item { background: transparent !important; box-shadow: none !important; }
+
+/* Top bar */
+:where(.v-application.theme--dark) .v-app-bar.topbar {
+  background-image:
+    linear-gradient(var(--tc-green), var(--tc-green)),
+    linear-gradient(var(--tc-green), var(--tc-green)),
+    linear-gradient(var(--tc-stroke), var(--tc-stroke)) !important;
+  background-size: 60px 3px, 60px 3px, 100% 1px !important;
+  background-position: left bottom, right bottom, left bottom !important;
+}
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: calc(50vw - 320px); font-size: 17px; letter-spacing: 0.02em; }
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button:not(.v-btn--icon) {
+  border-radius: 0 !important;
+  clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px) !important;
+}
+
+/* Sliders: solid bar, square hollow thumb, ticks below. Progress: segments. */
+.v-application:where(.theme--dark) .v-slider__track-container { height: 6px !important; }
+.v-application:where(.theme--dark) .v-slider__track-fill { background: var(--tc-green) !important; }
+.v-application:where(.theme--dark) .v-slider__thumb {
+  width: 14px !important;
+  height: 14px !important;
+  background: var(--tc-field) !important;
+  border: 2px solid var(--tc-green) !important;
+}
+:where(.v-application.theme--dark) .miscellaneous-panel .v-slider--horizontal::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 7px);
+  height: 3px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--tc-stroke) 0 1px, transparent 1px calc((100% - 1px) / 10));
+}
+.v-application:where(.theme--dark) .v-progress-linear__determinate { background: repeating-linear-gradient(90deg, var(--tc-green) 0 8px, transparent 8px 11px) !important; }
+
+/* Fields and readouts */
+.v-application:where(.theme--dark) .v-text-field--outlined .v-input__slot { box-shadow: inset 0 0 8px var(--tc-glow-dim) !important; }
+:where(.v-application.theme--dark) .v-card.panel .v-card__text,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-label,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .v-subheader,
+:where(.v-application.theme--dark) .v-card.panel:not(.miniconsole-panel) .text--primary,
+:where(.v-application.theme--dark) .v-card.panel ._fan-slider-subheader > span:not(.font-weight-bold):not(.v-icon),
+:where(.v-application.theme--dark) .v-card.panel ._tool-slider-subheader > span:not(.font-weight-bold):not(.v-icon) { color: var(--tc-quiet) !important; }
+.v-application.theme--dark .v-card.panel .v-data-table tbody tr td.name,
+.v-application.theme--dark .v-card.panel .v-data-table tbody tr td.name span:not(.v-icon) { color: var(--tc-read) !important; }
+.v-application:where(.theme--dark) .v-label { font-weight: 500; font-size: 12px; letter-spacing: 0; text-transform: none; }
+:where(.v-application.theme--dark) .v-card.panel ._fan-slider-subheader > span:not(.font-weight-bold) { font-weight: 500; letter-spacing: 0; text-transform: none; }
+:where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 22px !important; }
+:where(.v-application.theme--dark) .toolhead-control-panel .v-btn .v-btn__content,
+:where(.v-application.theme--dark) .extruder-control-panel ._btn-group .v-btn .v-btn__content { font-size: 13px !important; font-weight: 500 !important; }
+:where(.v-application.theme--dark) .extruder-control-panel .v-text-field--outlined .v-input__slot { padding: 0 6px !important; }
+:where(.v-application.theme--dark) .extruder-control-panel .v-text-field--outlined .v-text-field__suffix { padding-left: 2px; }
+:where(.v-application.theme--dark) .miniconsole-panel .console-message { font-size: 13px !important; }
+:where(.v-application.theme--dark) .status-panel .v-tabs-items { background: transparent !important; }
+/* Vuetify's text classes bring their own typeface. */
+.v-application.theme--dark :is(.text-caption, .text-body-1, .text-body-2, .text-subtitle-1, .text-subtitle-2, .subtitle-2, .text-h5, .text-h6, .text-button) { font-family: var(--tc-mono) !important; }
+.v-application:where(.theme--dark) .v-badge__badge { border-color: var(--tc-stroke) !important; }
+/* Second accent: text buttons in a title bar (Cooldown). */
+:where(.v-application.theme--dark) .v-card.panel .panel-toolbar .v-btn:not(.v-btn--icon):not(.error):not(.warning),
+:where(.v-application.theme--dark) .v-card.panel .panel-toolbar .v-btn:not(.v-btn--icon):not(.error):not(.warning) :is(.v-btn__content, .v-icon) { color: var(--tc-info) !important; }
+@media (max-width: 959px) {
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: 88px !important; font-size: 14px; }
+}
+@media (max-width: 599px) {
+  :where(.v-application.theme--dark) .toolhead-control-panel .v-text-field:not(._slider-input) input { font-size: 16px !important; }
+}
+
+/* ---------- 20. badges and error lines ----------------------------------- */
+/* Mainsail gives a badge a grey class; the count has to read on it. */
+.v-application.theme--dark .v-badge .v-badge__badge { background: var(--tc-plate-2) !important; color: var(--tc-read) !important; border: 1px solid var(--tc-stroke) !important; }
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.v-btn--icon:not(.emergency-button) { overflow: visible; }
+/* The Console page prints errors in the stop red, which is too dark for text. */
+.v-application.theme--dark .console-message.error--text,
+.v-application.theme--dark .console-message .error--text { color: var(--tc-error-text) !important; }
+
+/* ---------- 21. menu links to own pages, System Loads ------------------- */
+:where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.v-btn--icon:not(.emergency-button) .v-btn__content { overflow: visible; }
+/* On some pages Mainsail also marks the link to an own page (Theme) as open. Only the page's own entry is lit. */
+.v-application.theme--dark .v-navigation-drawer .v-list-item--active:not(.active-nav-item) { --bc: var(--tc-edge); background: var(--cut), var(--tc-field) !important; box-shadow: inset 0 0 0 1px var(--bc) !important; }
+.v-application.theme--dark .v-navigation-drawer .v-list-item--active:not(.active-nav-item) .v-list-item__title { color: var(--tc-read) !important; }
+.v-application.theme--dark .v-navigation-drawer .v-list-item--active:not(.active-nav-item) .v-icon { color: var(--tc-quiet) !important; }
+:where(.v-application.theme--dark) .v-card.panel.machine-systemload-panel .panel-toolbar + div { padding: 10px 14px 14px !important; }
+/* The chart's axis text comes with its own transparency; the times were hard to read. */
+:where(.v-application.theme--dark) .temperature-panel .echarts svg :is(text, tspan) { fill: var(--tc-quiet) !important; fill-opacity: 1 !important; }

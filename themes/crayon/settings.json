@@ -2,7 +2,7 @@
   "id": "crayon",
   "name": "Crayon",
   "about": "Light paper tiles, thick ink outlines, colored panels.",
-  "version": "0.1.0-beta",
+  "version": "0.2.0-beta",
   "colors": [
     { "var": "--cr-tile-status", "label": "Status", "default": "#b9dcff" },
     { "var": "--cr-tile-toolhead", "label": "Toolhead", "default": "#ffe14a" },

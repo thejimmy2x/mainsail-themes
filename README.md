@@ -1,10 +1,10 @@
 # Mainsail Themes
 
-Two themes for [Mainsail](https://github.com/mainsail-crew/mainsail), the Klipper web interface, made to be a starting point for your own. This is a beta.
+Three themes for [Mainsail](https://github.com/mainsail-crew/mainsail), the Klipper web interface, made to be a starting point for your own. This is a beta.
 
-| Crayon | Neon District |
-|---|---|
-| ![Crayon](screenshots/crayon.jpg) | ![Neon District](screenshots/neon-district.jpg) |
+| Crayon | Neon District | Tacticool |
+|---|---|---|
+| ![Crayon](screenshots/crayon.jpg) | ![Neon District](screenshots/neon-district.jpg) | ![Tacticool](screenshots/tacticool.jpg) |
 
 They change how Mainsail looks, not what it does. Your printer config is never touched and Klipper is not restarted.
 
@@ -26,6 +26,7 @@ You need SSH access to the machine that runs Klipper.
    ```
    python3 install.py crayon
    python3 install.py neon-district
+   python3 install.py tacticool
    ```
 
 3. Reload Mainsail with Ctrl+Shift+R.
@@ -64,12 +65,12 @@ Open **Theme** in Mainsail's side menu.
 The page saves to `.theme/user.css`, which is loaded last and kept when you update. You can edit that file by hand too. Put your own CSS below the settings block:
 
 ```css
-/* Stop the moving background */
+/* Stop the moving background. Tacticool has none. */
 :root { --cr-drift: paused; }   /* Crayon */
 :root { --nd-pan: paused; }     /* Neon District */
 ```
 
-The name at the top left is `sidebar-logo.svg`. Replace that file to change it. An update or a switch puts the original back, and your version is then in `.theme-backup/<name>-previous`.
+The name at the top left is `sidebar-logo.svg`. Replace that file to change it. It is a picture, like the radar in Tacticool (`sidebar-background.svg`), so the colors you pick do not change it. An update or a switch puts the original back, and your version is then in `.theme-backup/<name>-previous`.
 
 The Theme page has no login of its own. If your Moonraker requires a login, edit `user.css` by hand instead.
 
@@ -95,6 +96,6 @@ Check more than the idle dashboard: a running print, a paused print, the Start J
 
 MIT, see [LICENSE](LICENSE). Use it, change it, share it.
 
-The fonts in Crayon, Fredoka and Nunito, are under the SIL Open Font License, see `themes/crayon/FONTS-OFL.txt`.
+The fonts in Crayon (Fredoka and Nunito) and Tacticool (JetBrains Mono) are under the SIL Open Font License, see `FONTS-OFL.txt` in each theme's folder.
 
 This project is not affiliated with Mainsail or Klipper.

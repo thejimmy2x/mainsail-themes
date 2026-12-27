@@ -1,0 +1,17 @@
+/* Your settings for Tacticool. This file is loaded last and is kept when you update the theme.
+   The Theme page rewrites only the part between the two "settings" lines. */
+
+/* settings:begin */
+:root {
+  --tc-green: #2ff3a0;
+  --tc-read: #d6fbea;
+  --tc-edge: #17805a;
+  --tc-info: #2fd0ff;
+  --tc-warn: #ffc145;
+  --tc-red: #d11a1a;
+  --user-logo: none;
+  --user-logo-height: 110px;
+}
+/* settings:end */
+
+/* Your own CSS goes below this line. */
