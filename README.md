@@ -77,7 +77,9 @@ The page saves to `.theme/user.css`, which is loaded last and kept when you upda
 
 The name at the top left is `sidebar-logo.svg`. Replace that file to change it. It is a picture, like the radar in Tacticool or the nozzle in Blueprint (`sidebar-background.svg`), so the colors you pick do not change it. An update or a switch puts the original back, and your version is then in `.theme-backup/<name>-previous`.
 
-The Theme page has no login of its own. If your Moonraker requires a login, edit `user.css` by hand instead.
+The Theme page has no login of its own. Anyone who can open Mainsail on your network can also change the theme and upload a logo, so do not make Mainsail reachable from the internet without a login in front of it. If your Moonraker requires a login, the page cannot save; edit `user.css` by hand instead.
+
+An SVG logo with scripts, animation or links in it is refused. That guards against a bad file you picked by mistake. It is not a lock: someone on your network can still upload files through Moonraker itself.
 
 ## Make a new theme
 

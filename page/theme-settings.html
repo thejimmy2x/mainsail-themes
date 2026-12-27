@@ -43,7 +43,7 @@
   <main>
     <a href="/">Back to the dashboard</a>
     <h1 id="title">Theme settings</h1>
-    <p class="quiet">Changes apply to every browser that opens this printer.</p>
+    <p class="quiet">Changes apply to every browser that opens this printer. This page has no login of its own: anyone who can open Mainsail here can change them.</p>
     <section id="switch" hidden>
       <h2>Themes</h2>
       <p class="quiet">Each theme keeps its own settings. Save your changes below before you switch.</p>
@@ -61,7 +61,7 @@
       </section>
       <section>
         <h2>Logo</h2>
-        <p class="quiet">Shown at the bottom of the open side menu. SVG, PNG, JPG or WebP; a transparent background looks best.</p>
+        <p class="quiet">Shown at the bottom of the open side menu. SVG, PNG, JPG or WebP; a transparent background looks best. An SVG with scripts or links in it is refused.</p>
         <img id="preview" alt="Current logo">
         <div class="actions">
           <input id="logo" type="file" accept=".svg,.png,.jpg,.jpeg,.webp" aria-label="Choose a logo">
@@ -106,6 +106,17 @@
       const response = await fetch(THEME + name + '?t=' + Date.now(), { cache: 'no-store' })
       if (!response.ok) throw new Error('Could not read ' + name + ' (' + response.status + ').')
       return response.text()
+    }
+
+    // An SVG can hold scripts, and opened by its own address it would run them next to Mainsail. A logo needs none.
+    async function checkLogo(file) {
+      if (!/\.svg$/i.test(file.name)) return
+      const svg = new DOMParser().parseFromString(await file.text(), 'image/svg+xml')
+      if (svg.querySelector('parsererror') || svg.documentElement.localName !== 'svg') throw new Error('That file is not a working SVG.')
+      const unsafe = [...svg.querySelectorAll('*')].some((el) =>
+        /^(script|foreignobject|iframe|object|embed|handler|set|animate.*)$/i.test(el.localName) ||
+        [...el.attributes].some((a) => /^on/i.test(a.localName) || (a.localName === 'href' && !/^\s*(#|data:image\/(png|jpeg|webp);)/i.test(a.value))))
+      if (unsafe) throw new Error('This SVG has scripts, animation or links in it. Save it as a plain SVG or a PNG, then pick it again.')
     }
 
     async function upload(name, content) {
@@ -230,12 +241,20 @@
       say('Default colors are filled in. Press Save to keep them.')
     })
 
-    $('logo').addEventListener('change', () => {
+    $('logo').addEventListener('change', async () => {
       const file = $('logo').files[0]
       if (!file) return
+      logoFile = null
       if (!LOGO_TYPES.includes(file.name.split('.').pop().toLowerCase())) {
         $('logo').value = ''
         say('That file type is not supported.', true)
+        return
+      }
+      try {
+        await checkLogo(file)
+      } catch (err) {
+        $('logo').value = ''
+        say(err.message, true)
         return
       }
       logoFile = file

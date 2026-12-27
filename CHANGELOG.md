@@ -1,5 +1,10 @@
 # Changelog
 
+## Next
+
+- Theme page: it says that it has no login of its own, and it refuses an SVG logo with scripts, animation or links in it.
+- Tests for the installer and the Theme page in `tests`.
+
 ## 0.3.0-beta
 
 - Blueprint: chalk lines on blue drafting paper, dimension arrows, one yellow pencil. Compared with stock Mainsail on recorded printer data at 1440 and 390 pixels: idle, printing, paused, shutdown and the settings window.
