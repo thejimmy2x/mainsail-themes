@@ -576,9 +576,22 @@ img.nav-logo {
 /* Button groups without a fill (Heightmap): Vuetify paints the group #1e1e1e, ink icons vanish on it. */
 .v-application .v-btn-toggle { background: transparent !important; }
 /* Phone width */
-@media (max-width: 599px) {
+@media (max-width: 959px) {
   /* The stop button stands next to the other icons, as in stock Mainsail, so the printer name has room. */
   .v-app-bar.topbar .v-btn.emergency-button,
   .v-app-bar.topbar .v-btn.emergency-button:hover { position: relative !important; left: auto !important; top: auto !important; transform: translateY(-3px) !important; }
+  .v-app-bar.topbar .v-toolbar__title { max-width: calc(100vw - 400px); }
+}
+@media (max-width: 599px) {
   .v-app-bar.topbar .v-toolbar__title { max-width: calc(100vw - 268px); font-size: 18px; }
+}
+/* The console's icons stood white on the white field and on the paper. */
+.v-main .gcode-command-field .v-input__icon .v-icon { color: var(--cr-ink) !important; }
+/* Keyboard focus. shared/fixes.css hides Vuetify's overlay, which was its focus mark. Violet with a white inner line reads on every paper color, on the red button and on the dark bars.
+   Text fields are left out: their border already turns violet on focus.
+   (#app-none only lifts the rule above the button rules, which set their own shadow.) */
+:is(.v-application, #app-none) :focus-visible:where(:not(input, textarea, select, [contenteditable])) {
+  outline: 3px solid #5b32d6 !important;
+  outline-offset: -3px !important;
+  box-shadow: inset 0 0 0 5px #fff !important;
 }

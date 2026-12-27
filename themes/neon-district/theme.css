@@ -48,8 +48,8 @@
   --nd-error-text: #ff8d97;
   --nd-drop: 0 14px 28px rgb(0 0 0 / 0.45);
   --nd-drop-dialog: 0 18px 40px rgb(0 0 0 / 0.65);
-  --nd-display: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", sans-serif;
-  --nd-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --nd-display: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
+  --nd-mono: "Cascadia Mono", Consolas, "Roboto Mono", ui-monospace, monospace;
 
   /* Derived colors. These literals match the default palette and serve
      browsers without color-mix(); the @supports block below derives them
@@ -255,7 +255,7 @@ html { scrollbar-color: var(--nd-edge) var(--nd-void); }
 }
 @media (max-width: 959px) {
   :where(.v-application.theme--dark) img.nav-logo { width: 108px !important; flex-basis: 108px !important; }
-  :where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: 88px !important; }
+  :where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: calc(100vw - 400px) !important; }
 }
 
 /* ---------- 5. left nav ------------------------------------------------- */
@@ -754,12 +754,13 @@ html { scrollbar-color: var(--nd-edge) var(--nd-void); }
 /* ---------- 17. narrow places ------------------------------------------- */
 /* Names typed in Interface Settings are text, and the mono face is too wide for the field. */
 :where(.v-application.theme--dark) .v-dialog .v-text-field input[type="text"] { font-family: var(--nd-display) !important; font-size: 14px; }
-@media (max-width: 599px) {
-  /* The stop button with its words covers the icons next to it: icon only on a phone, as in stock Mainsail. */
+@media (max-width: 959px) {
+  /* Below 960 px Mainsail shows only the icon of the stop button, next to the other icons. With its words, or centred, it would cover them or the printer name. */
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button .d-none { display: none !important; }
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button.v-btn--icon { width: 48px !important; padding: 0 !important; }
-  /* It stands next to the other icons, also as in stock Mainsail, so the printer name has room. */
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-btn.emergency-button { position: relative !important; left: auto !important; top: auto !important; transform: none !important; }
+}
+@media (max-width: 599px) {
   :where(.v-application.theme--dark) .v-app-bar.topbar .v-toolbar__title { max-width: calc(100vw - 268px) !important; font-size: 14px; letter-spacing: 0.06em; }
 }
 

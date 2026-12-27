@@ -6,8 +6,10 @@
 /* ---------- 1. page layout --------------------------------------------- */
 #page-container { max-width: none !important; padding: 12px 16px !important; }
 .v-application .v-main__wrap > .container { padding-top: 12px !important; padding-bottom: 12px !important; }
-#page-container .row { margin: -6px !important; }
-#page-container .row > .col, #page-container .row > [class*='col-'] { padding: 6px !important; }
+/* Not the console lines and the System Loads panel: those keep Mainsail's own spacing, or their text touches the frame. */
+#page-container .row:where(:not(.consoleTableRow, .machine-systemload-panel .row)) { margin: -6px !important; }
+#page-container .row:where(:not(.consoleTableRow, .machine-systemload-panel .row)) > .col,
+#page-container .row:where(:not(.consoleTableRow, .machine-systemload-panel .row)) > [class*='col-'] { padding: 6px !important; }
 
 /* ---------- 2. slider rows: one line ----------------------------------- */
 .v-card.panel .col:has(> ._fan-slider-subheader),

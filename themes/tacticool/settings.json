@@ -2,7 +2,7 @@
   "id": "tacticool",
   "name": "Tacticool",
   "about": "Green line frames on black, a radar, amber warnings.",
-  "version": "0.2.1-beta",
+  "version": "0.2.2-beta",
   "colors": [
     { "var": "--tc-green", "label": "Headings, icons and active items", "default": "#2ff3a0" },
     { "var": "--tc-read", "label": "Labels, values and buttons", "default": "#d6fbea" },
